@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171321">
+<meta name="theme-color" content="#14101e">
 <title>Malam Kita — Game LDR 2 Pemain</title>
 <style>
 :root{--bg:#14101e;--panel:#231b30;--panel2:#2f2440;--pink:#ff7eb6;--cream:#fff5ee;--muted:#c4b2cc;--gold:#ffdc99;--line:#574263;--green:#2ecc71;--red:#d14b6c}
@@ -13,25 +13,25 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .hidden{display:none!important}
 .btn{border:0;border-radius:13px;padding:12px 15px;font-weight:750;font-size:.92rem;cursor:pointer;transition:.15s}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .pink{background:var(--pink);color:#291428}
 .dark{background:#3e2f4a;color:var(--cream);border:1px solid #6b5275}
 .danger{background:var(--red);color:#fff}
 .input{width:100%;background:#130f1c;border:1px solid #664e70;border-radius:12px;color:var(--cream);padding:12px 13px;font:inherit}
-.textarea{width:100%;min-height:95px;resize:vertical;background:#130f1c;border:1px solid #664e70;border-radius:12px;color:var(--cream);padding:12px;font:inherit}
+.textarea{width:100%;min-height:90px;resize:vertical;background:#130f1c;border:1px solid #664e70;border-radius:12px;color:var(--cream);padding:12px;font:inherit}
 .muted{color:var(--muted);font-size:.86rem;line-height:1.5}
 
-/* LAYAR 1: LOBBY */
-.lobby{text-align:center;padding:28px 18px;background:linear-gradient(155deg,#2b203a,#1b1426);border:1px solid #5f4769;border-radius:24px;margin-top:26px;box-shadow:0 20px 55px #07040d88}
-.moon{font-size:2.4rem}
+.lobby{text-align:center;padding:26px 18px;background:linear-gradient(155deg,#2b203a,#1b1426);border:1px solid #5f4769;border-radius:24px;margin-top:20px;box-shadow:0 20px 55px #07040d88}
+.moon{font-size:2.3rem}
 .eyebrow{font-size:.73rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-top:6px}
-.lobby h1{font-size:clamp(2rem,8vw,2.9rem);margin:6px 0 8px}
-.form-stack{display:grid;gap:10px;margin-top:20px;text-align:left}
-.label{font-size:.8rem;color:var(--gold);margin:0 0 4px;display:block}
+.lobby h1{font-size:clamp(2rem,8vw,2.8rem);margin:6px 0 8px}
+.form-stack{display:grid;gap:12px;margin-top:18px;text-align:left}
+.label{font-size:.8rem;color:var(--gold);margin:0 0 5px;display:block}
+.code-row{display:grid;grid-template-columns:1fr auto;gap:8px}
 .role-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .role-btn{background:#1b1426;color:var(--cream);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:700;cursor:pointer}
 .role-btn.active{background:var(--pink);color:#291428;border-color:var(--pink)}
 
-/* LAYAR 2: ROOM HEADER */
 .roombar{background:linear-gradient(145deg,#2c203b,#1c1527);border:1px solid #624a6e;border-radius:18px;padding:13px 14px;margin-bottom:14px}
 .roombar-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .room-title{font-weight:800;font-size:1rem;display:flex;align-items:center;gap:7px}
@@ -40,62 +40,66 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .room-mini-btns{display:flex;gap:6px}
 .mini{padding:7px 10px;font-size:.76rem;border-radius:10px}
 .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:11px;background:#15101f;padding:10px 12px;border-radius:12px;border:1px solid #493855;text-align:center}
-.pbox .pname{font-size:.76rem;color:var(--muted)}
-.pbox .pscore{font-size:1.35rem;font-weight:850;color:var(--gold)}
+.pbox .pname{font-size:.78rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
+.pbox .pscore{font-size:1.3rem;font-weight:850;color:var(--gold)}
 .vs{font-size:.72rem;letter-spacing:.12em;color:#8e7d97;font-weight:700}
 
-/* MENU KATEGORI (GRID SIMPEL) */
 .menu-title{font-size:.82rem;color:var(--muted);margin:14px 2px 10px;text-align:center}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu-card{background:linear-gradient(145deg,#2c213c,#1e1629);border:1px solid #5c4669;border-radius:18px;padding:18px 12px;color:var(--cream);text-align:center;cursor:pointer;font:inherit;transition:.15s}
+.menu-card{background:linear-gradient(145deg,#2c213c,#1e1629);border:1px solid #5c4669;border-radius:18px;padding:18px 12px;color:var(--cream);text-align:center;cursor:pointer;font:inherit}
 .menu-card:active{transform:scale(.97);border-color:var(--pink)}
 .menu-card .ico{font-size:1.9rem;display:block;margin-bottom:6px}
 .menu-card b{font-size:.98rem;display:block}
 .menu-card span{font-size:.75rem;color:var(--muted)}
 
-/* MODE FOKUS (1 MISI / PERTANYAAN) */
 .focus-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .card{background:linear-gradient(155deg,#2d223d,#1c1527);border:1px solid #634b6e;border-radius:22px;padding:20px;box-shadow:0 18px 50px #06030b77}
-.kicker-row{display:flex;justify-content:space-between;align-items:center}
 .kicker{color:var(--gold);font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
 .counter{color:var(--muted);font-size:.78rem}
-.q{font-size:clamp(1.32rem,5.2vw,1.85rem);font-weight:800;line-height:1.32;margin:16px 0 20px;min-height:76px}
+.q{font-size:clamp(1.28rem,5vw,1.8rem);font-weight:800;line-height:1.32;margin:14px 0 18px;min-height:70px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .choices{display:grid;gap:10px}
-.choices button{background:var(--panel2);border:1px solid #755b80;color:var(--cream);padding:15px;border-radius:14px;text-align:left;font-weight:700;font-size:.96rem;cursor:pointer}
-.taskbox{margin-top:16px;padding:14px;background:#161120;border:1px solid #523e5c;border-radius:16px}
+.choices button{background:var(--panel2);border:1px solid #755b80;color:var(--cream);padding:14px;border-radius:14px;text-align:left;font-weight:700;font-size:.95rem;cursor:pointer}
+.taskbox{margin-top:14px;padding:14px;background:#161120;border:1px solid #523e5c;border-radius:16px}
 .taskcontrols{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .status{font-size:.82rem;color:var(--gold);margin-top:8px;min-height:18px}
-.result{color:var(--gold);font-size:.9rem;margin-top:12px;min-height:18px}
 .preview{width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:10px;background:#0f0b15}
 
-/* CHAT / FEED ROOM */
+/* KOTAK KOREKSI 2 JAWABAN */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ans-card{background:#241a33;border:1px solid #624a6e;border-radius:14px;padding:12px}
+.ans-card.mine{border-color:var(--pink)}
+.ans-card .who{font-size:.75rem;color:var(--gold);font-weight:700;margin-bottom:6px}
+.ans-card .txt{font-size:.9rem;line-height:1.45;white-space:pre-wrap}
+@media(max-width:480px){.compare-grid{grid-template-columns:1fr}}
+
 .feedbox{margin-top:16px;padding:14px;background:#181222;border:1px solid #574263;border-radius:18px}
 .feedbox-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .feedbox h3{margin:0;font-size:.94rem;color:#ffd9e8}
-.feed-list{display:grid;gap:8px;max-height:260px;overflow-y:auto;padding-right:3px}
-.feed-item{background:#251c33;border:1px solid #4e3b59;border-radius:12px;padding:10px 12px;font-size:.86rem}
+.feed-list{display:grid;gap:8px;max-height:240px;overflow-y:auto}
+.feed-item{background:#251c33;border:1px solid #4e3b59;border-radius:12px;padding:10px 12px;font-size:.85rem}
 .feed-item.partner{border-color:var(--pink);background:#331f3b}
 .feed-meta{display:flex;justify-content:space-between;font-size:.73rem;color:var(--gold);margin-bottom:3px}
-.feed-q{font-size:.76rem;color:var(--muted);font-style:italic;margin-bottom:3px}
-.feed-a{line-height:1.4;white-space:pre-wrap}
 input[type=file]{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- LAYAR 1: LOBBY MASUK ROOM -->
+  <!-- LAYAR 1: LOBBY -->
   <section id="lobbyScreen" class="lobby">
     <div class="moon">🌙 💗 ✨</div>
-    <div class="eyebrow">game ldr 2 pemain</div>
+    <div class="eyebrow">game ldr 2 pemain · tanpa timer</div>
     <h1>Malam Kita</h1>
-    <p class="muted">Masukkan kode room yang sama dengan pasanganmu agar langsung terhubung dalam satu ruangan privat.</p>
+    <p class="muted">Buat kode room otomatis dari sistem atau tempel kode dari pasanganmu untuk langsung masuk ke satu ruangan yang sama.</p>
 
     <div class="form-stack">
       <div>
-        <label class="label">Kode Room (sama berdua)</label>
-        <input id="roomInput" class="input" placeholder="contoh: malam-kita" value="malam-kita">
+        <label class="label">Kode Room (otomatis dari sistem)</label>
+        <div class="code-row">
+          <input id="roomInput" class="input" readonly>
+          <button class="btn dark" onclick="generateRoomCode()">🔄 Buat Baru</button>
+        </div>
       </div>
       <div>
         <label class="label">Nama Panggilanmu</label>
@@ -108,19 +112,17 @@ input[type=file]{display:none}
           <button id="role-p2" class="role-btn" onclick="selectRole('p2')">💙 Pemain 2</button>
         </div>
       </div>
-      <button class="btn pink" style="width:100%;margin-top:6px" onclick="enterRoom()">Masuk ke Room →</button>
+      <button class="btn pink" style="width:100%" onclick="enterRoom()">Masuk ke Room →</button>
     </div>
   </section>
 
-  <!-- LAYAR 2: DI DALAM ROOM GAME -->
+  <!-- LAYAR 2: ROOM GAME -->
   <section id="gameScreen" class="hidden">
-
-    <!-- Header Room & Skor -->
     <div class="roombar">
       <div class="roombar-top">
         <div class="room-title">
           <span id="syncDot" class="dot"></span>
-          <span>Room: <span id="roomLabel">malam-kita</span></span>
+          <span>Room: <span id="roomLabel"></span></span>
         </div>
         <div class="room-mini-btns">
           <button class="btn dark mini" onclick="copyRoomLink()">🔗 Salin Link</button>
@@ -129,84 +131,97 @@ input[type=file]{display:none}
       </div>
       <div class="scoreboard">
         <div class="pbox">
-          <div class="pname" id="label-p1">Pemain 1</div>
+          <div class="pname"><span id="dot-p1" class="dot"></span><span id="label-p1">Pemain 1</span></div>
           <div class="pscore" id="score-p1">0</div>
         </div>
         <div class="vs">VS</div>
         <div class="pbox">
-          <div class="pname" id="label-p2">Pemain 2</div>
+          <div class="pname"><span id="dot-p2" class="dot"></span><span id="label-p2">Pemain 2</span></div>
           <div class="pscore" id="score-p2">0</div>
         </div>
       </div>
       <div id="syncText" class="muted" style="font-size:.75rem;margin-top:7px;text-align:center">Menghubungkan...</div>
     </div>
 
-    <!-- MENU UTAMA ROOM (TAMPIL SAAT BELUM PILIH KATEGORI) -->
+    <!-- MENU PILIHAN (DISEMBUNYIKAN SAAT MASUK KE SALAH SATU MODE) -->
     <div id="menuView">
-      <div class="menu-title">Pilih satu permainan untuk mulai (tampilan otomatis fokus):</div>
+      <div class="menu-title">Pilih satu permainan (layar pasangan ikut berpindah otomatis):</div>
       <div class="menu-grid">
-        <button class="menu-card" onclick="openMode('kenal')"><span class="ico">💬</span><b>Kenal Aku</b><span>100 pertanyaan acak</span></button>
-        <button class="menu-card" onclick="openMode('pilih')"><span class="ico">💞</span><b>Pilih Satu</b><span>100 pilihan acak</span></button>
-        <button class="menu-card" onclick="openMode('truth')"><span class="ico">🎲</span><b>Truth / Dare</b><span>100 truth & 100 dare</span></button>
-        <button class="menu-card" onclick="openMode('misi')"><span class="ico">🌟</span><b>Misi</b><span>100 misi LDR acak</span></button>
-        <button class="menu-card" onclick="openMode('hati')"><span class="ico">💌</span><b>Isi Hati</b><span>100 obrolan dalam</span></button>
-        <button class="menu-card" onclick="openMode('acak')"><span class="ico">🎁</span><b>Kejutan</b><span>100 tantangan kilat</span></button>
+        <button class="menu-card" onclick="startRound('kenal')"><span class="ico">💬</span><b>Kenal Aku</b><span>100 pertanyaan acak</span></button>
+        <button class="menu-card" onclick="startRound('pilih')"><span class="ico">💞</span><b>Pilih Satu</b><span>100 pilihan acak</span></button>
+        <button class="menu-card" onclick="startRound('truth')"><span class="ico">💗</span><b>Truth</b><span>100 pertanyaan jujur</span></button>
+        <button class="menu-card" onclick="startRound('dare')"><span class="ico">🔥</span><b>Dare</b><span>100 tantangan berani</span></button>
+        <button class="menu-card" onclick="startRound('misi')"><span class="ico">🌟</span><b>Misi</b><span>100 misi LDR acak</span></button>
+        <button class="menu-card" onclick="startRound('hati')"><span class="ico">💌</span><b>Isi Hati</b><span>100 obrolan dalam</span></button>
+        <button class="menu-card" style="grid-column:1/-1" onclick="startRound('acak')"><span class="ico">🎁</span><b>Kejutan Acak</b><span>100 tantangan kilat</span></button>
       </div>
     </div>
 
-    <!-- TAMPILAN FOKUS (SEMBUNYIKAN OPSI LAIN SAAT MISI/GAME DIPILIH) -->
+    <!-- MODE FOKUS (1 PERTANYAAN SAMA UNTUK BERDUA, TANPA TIMER) -->
     <div id="focusView" class="hidden">
       <div class="focus-head">
-        <button class="btn dark mini" onclick="backToMenu()">← Pilih Menu Lain</button>
-        <span id="focusCounter" class="counter">1 / 100</span>
+        <button class="btn dark mini" onclick="goMenuSynced()">← Menu Utama</button>
+        <span id="focusCounter" class="counter"></span>
       </div>
 
       <div class="card">
-        <div class="kicker-row">
-          <span id="focusKicker" class="kicker">GAME</span>
-        </div>
+        <div id="focusKicker" class="kicker">GAME</div>
         <div id="focusQ" class="q"></div>
 
-        <!-- Area dinamis sesuai mode -->
-        <div id="focusBody"></div>
-        <div id="focusResult" class="result"></div>
+        <!-- Form Jawab -->
+        <div id="answerArea"></div>
+
+        <!-- Kotak Koreksi Dua Jawaban -->
+        <div id="compareBox" class="taskbox hidden">
+          <div class="kicker" style="margin-bottom:4px">✨ Koreksi Jawaban Berdua</div>
+          <div id="compareStatus" class="muted" style="font-size:.8rem"></div>
+          <div class="compare-grid">
+            <div class="ans-card" id="card-p1">
+              <div class="who" id="cmp-name-p1">Pemain 1</div>
+              <div class="txt" id="cmp-ans-p1">Belum menjawab...</div>
+            </div>
+            <div class="ans-card" id="card-p2">
+              <div class="who" id="cmp-name-p2">Pemain 2</div>
+              <div class="txt" id="cmp-ans-p2">Belum menjawab...</div>
+            </div>
+          </div>
+          <div class="taskcontrols" style="margin-top:12px">
+            <button class="btn pink" onclick="startRound(currentRound.mode)">🔀 Pertanyaan Berikutnya →</button>
+          </div>
+        </div>
       </div>
 
       <!-- Pratinjau Media Sementara -->
       <div id="mediaPreviewBox" class="taskbox hidden">
-        <div class="muted" style="margin-bottom:6px">📎 Media sementara (otomatis terhapus saat Log Out):</div>
+        <div class="muted" style="margin-bottom:6px">📎 Media sementara (terhapus saat Log Out):</div>
         <div id="mediaPreviewArea"></div>
-        <div class="taskcontrols">
-          <button class="btn danger mini" onclick="clearLocalMedia()">Hapus Media</button>
-        </div>
+        <div class="taskcontrols"><button class="btn danger mini" onclick="clearLocalMedia()">Hapus Media</button></div>
       </div>
     </div>
 
-    <!-- Chat / Jawaban Terbaru Room -->
+    <!-- RIWAYAT CHAT / JAWABAN ROOM -->
     <div class="feedbox">
       <div class="feedbox-head">
-        <h3>💞 Aktivitas Room</h3>
+        <h3>💞 Riwayat Koreksi & Chat Room</h3>
         <button class="btn dark mini" onclick="clearRoomData(true)">🧹 Hapus Chat</button>
       </div>
-      <div id="feedList" class="feed-list">
-        <div class="muted">Belum ada jawaban masuk di room ini.</div>
-      </div>
+      <div id="feedList" class="feed-list"><div class="muted">Belum ada riwayat di room ini.</div></div>
     </div>
   </section>
-
 </div>
 
 <input id="photoInput" type="file" accept="image/*" capture="user">
 <input id="videoInput" type="file" accept="video/*" capture="user">
 <input id="audioInput" type="file" accept="audio/*">
 
+<!-- Firebase Realtime Database SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyArE91I16fmZ9_BRIuk90g6ql8Es1rgicI",
   authDomain: "malam-kita-ldr-8dae7.firebaseapp.com",
-  databaseURL: "https://malam-kita-ldr-8dae7-default-rtdb.asia-southeast1.firebasedatabase.app",
+  databaseURL: "https://malam-kita-ldr-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "malam-kita-ldr-8dae7",
   storageBucket: "malam-kita-ldr-8dae7.firebasestorage.app",
   messagingSenderId: "234474510396",
@@ -214,27 +229,32 @@ const firebaseConfig = {
   measurementId: "G-9ERTYJ2HVV"
 };
 
-let db = null, roomId = 'malam-kita', myRole = 'p1', myName = 'Pemain 1';
-let unsubRoom = null, unsubFeed = null;
-let localScores = { p1: 0, p2: 0 }, localFeed = [], mediaUrls = [];
-let activeMode = null, lastQuestion = '';
+let rtdb = null, roomRef = null, roomId = '', myRole = 'p1', myName = 'Pemain 1';
+let mediaUrls = [], currentRound = { mode: null, question: '', options: [], id: 0, answers: {} };
+let roomState = {};
 
 try {
-  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('ISI_')) {
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.firestore();
-  }
-} catch (e) { console.warn('Firebase:', e); }
+  firebase.initializeApp(firebaseConfig);
+  rtdb = firebase.database();
+} catch (e) { console.warn('Firebase RTDB error:', e); }
 
-// Auto-isi kode room dari link (?room=...)
+// === KODE ROOM OTOMATIS DARI SISTEM ===
+function generateRoomCode() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const a = chars[Math.floor(Math.random() * chars.length)];
+  const b = chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('roomInput').value = `MK-${a}${b}${num}`;
+}
 const urlRoom = new URLSearchParams(location.search).get('room');
-if (urlRoom) document.getElementById('roomInput').value = cleanRoom(urlRoom);
-
-function cleanRoom(s) {
-  return (s || 'malam-kita').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-_]/g, '') || 'malam-kita';
+if (urlRoom) {
+  document.getElementById('roomInput').value = urlRoom.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  selectRole('p2');
+} else {
+  generateRoomCode();
 }
 
-// === BANK 100 ITEM PER FITUR ===
+// === BANK 100 ITEM PER KATEGORI ===
 const gen = (a, b) => {
   const out = [];
   for (const x of a) for (const y of b) if (out.length < 100) out.push(x.replace('{y}', y));
@@ -276,19 +296,8 @@ const sets = {
     ["1 pujian tulus","panggilan sayang baru","1 lagu pengantar tidur","3 emoji yang menggambarkan aku","1 doa baik untuk esok","rencana pelukan pertama","foto pemandangan sekitar","ucapan terima kasih paling dalam","cerita awal jatuh cinta","harapan untuk bulan depan"]
   )
 };
+const labels = { kenal:'💬 KENAL AKU', pilih:'💞 PILIH SATU', truth:'💗 TRUTH', dare:'🔥 DARE', misi:'🌟 MISI LDR', hati:'💌 ISI HATI', acak:'🎁 KEJUTAN' };
 
-function shuffle(a) {
-  const arr = a.slice();
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-const decks = {}, pos = {};
-Object.keys(sets).forEach(k => { decks[k] = shuffle(sets[k]); pos[k] = 0; });
-
-// === LOBBY & ROOM ===
 function selectRole(role) {
   myRole = role;
   document.getElementById('role-p1').classList.toggle('active', role === 'p1');
@@ -296,216 +305,196 @@ function selectRole(role) {
 }
 
 function enterRoom() {
-  roomId = cleanRoom(document.getElementById('roomInput').value);
+  roomId = document.getElementById('roomInput').value.trim().toUpperCase();
+  if (!roomId) { generateRoomCode(); roomId = document.getElementById('roomInput').value; }
   myName = document.getElementById('nameInput').value.trim() || (myRole === 'p1' ? 'Pemain 1' : 'Pemain 2');
   document.getElementById('roomLabel').textContent = roomId;
   document.getElementById('lobbyScreen').classList.add('hidden');
   document.getElementById('gameScreen').classList.remove('hidden');
-  backToMenu();
-  connectFirebase();
-}
 
-function connectFirebase() {
-  const dot = document.getElementById('syncDot');
-  const txt = document.getElementById('syncText');
-  if (!db) {
-    dot.classList.remove('online');
-    txt.textContent = 'Mode lokal (Firebase tidak terhubung)';
+  if (!rtdb) {
+    document.getElementById('syncText').textContent = 'Firebase tidak terhubung.';
     return;
   }
-  if (unsubRoom) unsubRoom();
-  if (unsubFeed) unsubFeed();
-  const roomRef = db.collection('rooms').doc(roomId);
-  roomRef.set(myRole === 'p1' ? { p1Name: myName } : { p2Name: myName }, { merge: true }).catch(() => {});
-  unsubRoom = roomRef.onSnapshot(doc => {
-    const d = doc.data() || {};
-    document.getElementById('label-p1').textContent = d.p1Name || 'Pemain 1';
-    document.getElementById('label-p2').textContent = d.p2Name || 'Pemain 2';
-    document.getElementById('score-p1').textContent = d.p1Score || 0;
-    document.getElementById('score-p2').textContent = d.p2Score || 0;
+
+  roomRef = rtdb.ref('rooms/' + roomId);
+  const playerRef = roomRef.child('players/' + myRole);
+  playerRef.set({ name: myName, online: true, score: 0 });
+  playerRef.onDisconnect().update({ online: false });
+
+  // Dengarkan seluruh state room secara real-time
+  roomRef.on('value', snap => {
+    roomState = snap.val() || {};
+    updateHeader();
+    renderRoundState(roomState.round || null);
+    renderFeed(roomState.feed || {});
   }, err => {
-    txt.textContent = 'Gagal sinkron (cek aturan Firestore).';
+    document.getElementById('syncText').textContent = 'Gagal baca DB: ' + err.message;
   });
-  unsubFeed = roomRef.collection('feed').orderBy('ts', 'desc').limit(30).onSnapshot(snap => {
-    const items = [];
-    snap.forEach(s => items.push(s.data()));
-    renderFeed(items);
-  });
-  dot.classList.add('online');
-  txt.textContent = `Online di room "${roomId}" sebagai ${myName} (${myRole === 'p1' ? 'Pemain 1' : 'Pemain 2'})`;
+
+  document.getElementById('syncDot').classList.add('online');
+  document.getElementById('syncText').textContent = `Terhubung ke ${roomId} sebagai ${myName}`;
 }
 
-// === NAVIGASI MENU <-> MODE FOKUS ===
-function openMode(mode) {
-  activeMode = mode;
-  document.getElementById('menuView').classList.add('hidden');
-  document.getElementById('focusView').classList.remove('hidden');
-  document.getElementById('focusResult').textContent = '';
-  renderFocus(mode);
+function updateHeader() {
+  const players = roomState.players || {};
+  const p1 = players.p1 || {}, p2 = players.p2 || {};
+  document.getElementById('label-p1').textContent = p1.name || 'Pemain 1';
+  document.getElementById('label-p2').textContent = p2.name || 'Pemain 2';
+  document.getElementById('score-p1').textContent = p1.score || 0;
+  document.getElementById('score-p2').textContent = p2.score || 0;
+  document.getElementById('dot-p1').classList.toggle('online', !!p1.online);
+  document.getElementById('dot-p2').classList.toggle('online', !!p2.online);
 }
 
-function backToMenu() {
-  activeMode = null;
-  document.getElementById('focusView').classList.add('hidden');
-  document.getElementById('menuView').classList.remove('hidden');
+// === MULAI PERTANYAAN SAMA UNTUK BERDUA ===
+function startRound(mode) {
+  if (!roomRef) return;
+  const idx = Math.floor(Math.random() * sets[mode].length);
+  const raw = sets[mode][idx];
+  const payload = {
+    mode,
+    id: Date.now(),
+    idx: idx + 1,
+    question: mode === 'pilih' ? 'Kalau harus memilih satu, kamu lebih suka mana?' : raw,
+    options: mode === 'pilih' ? raw : null,
+    answers: {}
+  };
+  roomRef.child('round').set(payload);
 }
 
-function nextCard(mode) {
-  pos[mode] = (pos[mode] + 1) % decks[mode].length;
-  if (pos[mode] === 0) decks[mode] = shuffle(sets[mode]);
-  renderFocus(mode);
+function goMenuSynced() {
+  if (roomRef) roomRef.child('round').remove();
 }
 
-function shuffleCard(mode) {
-  decks[mode] = shuffle(sets[mode]);
-  pos[mode] = 0;
-  renderFocus(mode);
-}
-
-function renderFocus(mode) {
-  const kicker = document.getElementById('focusKicker');
-  const counter = document.getElementById('focusCounter');
-  const qEl = document.getElementById('focusQ');
-  const body = document.getElementById('focusBody');
-  const res = document.getElementById('focusResult');
-  res.textContent = '';
-
-  if (mode === 'truth') {
-    kicker.textContent = '🎲 TRUTH / DARE';
-    counter.textContent = '100 Truth · 100 Dare';
-    qEl.textContent = 'Pilih Truth atau Dare untuk mulai tantangan acak.';
-    body.innerHTML = `
-      <div class="actions">
-        <button class="btn pink" onclick="drawTD('truth')">💗 Acak Truth</button>
-        <button class="btn dark" onclick="drawTD('dare')">🔥 Acak Dare</button>
-      </div>
-      <div id="tdBox" class="hidden taskbox">
-        <textarea id="answer-td" class="textarea" placeholder="Tulis jawaban atau catatanmu..."></textarea>
-        <div class="taskcontrols">
-          <button id="tdSendBtn" class="btn pink">✨ Kirim Jawaban</button>
-          <button class="btn dark" onclick="document.getElementById('photoInput').click()">📸 Foto</button>
-          <button class="btn dark" onclick="document.getElementById('videoInput').click()">🎥 Video</button>
-          <button class="btn dark" onclick="document.getElementById('audioInput').click()">🎙️ VN</button>
-        </div>
-        <div id="status-td" class="status"></div>
-      </div>`;
+function renderRoundState(round) {
+  const menu = document.getElementById('menuView');
+  const focus = document.getElementById('focusView');
+  if (!round || !round.mode) {
+    menu.classList.remove('hidden');
+    focus.classList.add('hidden');
+    currentRound = { mode: null, answers: {} };
     return;
   }
 
-  const labels = { kenal: '💬 KENAL AKU', pilih: '💞 PILIH SATU', misi: '🌟 MISI LDR', hati: '💌 ISI HATI', acak: '🎁 KEJUTAN' };
-  kicker.textContent = labels[mode];
-  counter.textContent = `${pos[mode] + 1} / ${decks[mode].length}`;
-  const item = decks[mode][pos[mode]];
+  const isNewRound = currentRound.id !== round.id;
+  currentRound = round;
+  menu.classList.add('hidden');
+  focus.classList.remove('hidden');
 
-  if (mode === 'pilih') {
-    qEl.textContent = 'Kalau harus memilih satu, kamu lebih suka mana?';
-    body.innerHTML = `
-      <div class="choices" id="pilihChoices"></div>
-      <div class="actions" style="margin-top:12px">
-        <button class="btn dark" onclick="shuffleCard('pilih')">🔀 Acak Pilihan</button>
-        <button class="btn pink" onclick="nextCard('pilih')">Lewati →</button>
-      </div>`;
-    const box = document.getElementById('pilihChoices');
-    item.forEach(opt => {
-      const b = document.createElement('button');
-      b.textContent = opt;
-      b.onclick = () => {
-        res.textContent = `Kamu memilih: ${opt}`;
-        sendQuick('Pilih Satu', 'Pilih satu', `Memilih: ${opt}`);
-        setTimeout(() => nextCard('pilih'), 450);
-      };
-      box.appendChild(b);
-    });
+  document.getElementById('focusKicker').textContent = labels[round.mode] || 'GAME';
+  document.getElementById('focusCounter').textContent = `Soal #${round.idx || 1} / 100`;
+  document.getElementById('focusQ').textContent = round.question || '';
+
+  const answers = round.answers || {};
+  const myAns = answers[myRole];
+  const otherRole = myRole === 'p1' ? 'p2' : 'p1';
+  const otherAns = answers[otherRole];
+
+  const ansArea = document.getElementById('answerArea');
+  if (!myAns) {
+    if (isNewRound || !ansArea.innerHTML) {
+      if (round.mode === 'pilih' && Array.isArray(round.options)) {
+        ansArea.innerHTML = `<div class="choices">${round.options.map(opt =>
+          `<button onclick="submitAnswer(${JSON.stringify(opt).replace(/"/g,'&quot;')})">${esc(opt)}</button>`
+        ).join('')}</div>`;
+      } else {
+        const mediaBtns = (round.mode === 'misi' || round.mode === 'dare')
+          ? `<button class="btn dark" onclick="document.getElementById('photoInput').click()">📸 Foto</button>
+             <button class="btn dark" onclick="document.getElementById('videoInput').click()">🎥 Video</button>
+             <button class="btn dark" onclick="document.getElementById('audioInput').click()">🎙️ VN</button>` : '';
+        ansArea.innerHTML = `
+          <div class="taskbox">
+            <textarea id="roundInput" class="textarea" placeholder="Tulis jawabanmu (tidak ada timer, santai aja)..."></textarea>
+            <div class="taskcontrols">
+              <button class="btn pink" onclick="submitTextAnswer()">✨ Kirim Jawaban</button>
+              ${mediaBtns}
+            </div>
+            <div id="roundStatus" class="status"></div>
+          </div>`;
+      }
+    }
+    ansArea.classList.remove('hidden');
+  } else {
+    ansArea.classList.add('hidden');
+  }
+
+  // KOTAK KOREKSI DUA JAWABAN
+  const cmpBox = document.getElementById('compareBox');
+  const players = roomState.players || {};
+  const p1Name = (players.p1 && players.p1.name) || 'Pemain 1';
+  const p2Name = (players.p2 && players.p2.name) || 'Pemain 2';
+  document.getElementById('cmp-name-p1').textContent = p1Name;
+  document.getElementById('cmp-name-p2').textContent = p2Name;
+
+  if (myAns || otherAns) {
+    cmpBox.classList.remove('hidden');
+    if (answers.p1 && answers.p2) {
+      document.getElementById('compareStatus').textContent = 'Kedua pemain sudah menjawab! Silakan saling membaca & mengoreksi.';
+      document.getElementById('cmp-ans-p1').textContent = answers.p1.text;
+      document.getElementById('cmp-ans-p2').textContent = answers.p2.text;
+    } else {
+      document.getElementById('compareStatus').textContent = myAns
+        ? 'Jawabanmu sudah masuk! Menunggu pasangan menjawab untuk membuka kedua jawaban...'
+        : 'Pasanganmu sudah menjawab! Kirim jawabanmu untuk membuka koreksi berdua.';
+      document.getElementById('cmp-ans-p1').textContent = answers.p1 ? (myRole === 'p1' ? answers.p1.text : '✅ Sudah menjawab (tersembunyi)') : '⏳ Belum menjawab...';
+      document.getElementById('cmp-ans-p2').textContent = answers.p2 ? (myRole === 'p2' ? answers.p2.text : '✅ Sudah menjawab (tersembunyi)') : '⏳ Belum menjawab...';
+    }
+  } else {
+    cmpBox.classList.add('hidden');
+  }
+}
+
+function submitTextAnswer() {
+  const el = document.getElementById('roundInput');
+  const text = (el ? el.value : '').trim();
+  if (!text) {
+    const st = document.getElementById('roundStatus');
+    if (st) st.textContent = 'Tulis jawabanmu dulu ya 🙂';
     return;
   }
-
-  lastQuestion = item;
-  qEl.textContent = item;
-  if (mode === 'acak') {
-    body.innerHTML = `
-      <div class="actions">
-        <button class="btn pink" onclick="sendQuick('Kejutan','Kejutan',lastQuestion);document.getElementById('focusResult').textContent='Kejutan dikirim ke room!'">✨ Kirim ke Room</button>
-        <button class="btn dark" onclick="shuffleCard('acak')">🔀 Acak Lagi</button>
-        <button class="btn dark" onclick="nextCard('acak')">Berikutnya →</button>
-      </div>`;
-    return;
-  }
-
-  const mediaBtns = mode === 'misi'
-    ? `<button class="btn dark" onclick="document.getElementById('photoInput').click()">📸 Foto</button>
-       <button class="btn dark" onclick="document.getElementById('videoInput').click()">🎥 Video</button>
-       <button class="btn dark" onclick="document.getElementById('audioInput').click()">🎙️ VN</button>`
-    : '';
-  body.innerHTML = `
-    <div class="taskbox">
-      <textarea id="answer-focus" class="textarea" placeholder="Tulis jawabanmu di sini..."></textarea>
-      <div class="taskcontrols">
-        <button class="btn pink" onclick="sendAnswer('answer-focus','${labels[mode].replace(/^[^\s]+\s/, '')}','status-focus')">✨ Kirim</button>
-        ${mediaBtns}
-        <button class="btn dark" onclick="shuffleCard('${mode}')">🔀 Acak</button>
-        <button class="btn dark" onclick="nextCard('${mode}')">Berikutnya →</button>
-      </div>
-      <div id="status-focus" class="status"></div>
-    </div>`;
+  submitAnswer(text);
 }
 
-function drawTD(type) {
-  pos[type] = (pos[type] + 1) % decks[type].length;
-  if (pos[type] === 0) decks[type] = shuffle(sets[type]);
-  const pick = decks[type][pos[type]];
-  lastQuestion = pick;
-  document.getElementById('focusQ').textContent = pick;
-  document.getElementById('focusCounter').textContent = `${type === 'truth' ? 'Truth' : 'Dare'} ${pos[type] + 1} / 100`;
-  document.getElementById('tdBox').classList.remove('hidden');
-  document.getElementById('tdSendBtn').onclick = () => sendAnswer('answer-td', type === 'truth' ? 'Truth' : 'Dare', 'status-td');
-}
-
-// === KIRIM & FEED ===
-function renderFeed(items) {
-  const box = document.getElementById('feedList');
-  if (!items || !items.length) {
-    box.innerHTML = '<div class="muted">Belum ada jawaban masuk di room ini.</div>';
-    return;
-  }
-  box.innerHTML = items.map(it => {
-    const isP = it.role !== myRole;
-    return `<div class="feed-item ${isP ? 'partner' : ''}">
-      <div class="feed-meta"><span>${isP ? '💞' : '✨'} ${esc(it.name || it.role)} · ${esc(it.category || '')}</span><span>${it.time || ''}</span></div>
-      ${it.question ? `<div class="feed-q">${esc(it.question)}</div>` : ''}
-      <div class="feed-a">${esc(it.answer || '')}</div>
-    </div>`;
-  }).join('');
-}
-function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-function addScore() {
-  localScores[myRole] = (localScores[myRole] || 0) + 1;
-  document.getElementById(`score-${myRole}`).textContent = localScores[myRole];
-  if (db) {
-    const f = myRole === 'p1' ? 'p1Score' : 'p2Score';
-    db.collection('rooms').doc(roomId).set({ [f]: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(() => {});
-  }
-}
-function sendAnswer(inputId, category, statusId) {
-  const el = document.getElementById(inputId);
-  const st = document.getElementById(statusId);
-  const answer = (el ? el.value : '').trim();
-  if (!answer) { if (st) st.textContent = 'Tulis jawabanmu dulu ya 🙂'; return; }
-  sendQuick(category, lastQuestion, answer, () => { if (st) st.textContent = 'Terkirim ke pasangan ✨'; });
-  if (el) el.value = '';
-}
-function sendQuick(category, question, answer, cb) {
+function submitAnswer(text) {
+  if (!roomRef || !currentRound.mode) return;
   const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const item = { role: myRole, name: myName, category, question, answer, time, ts: Date.now() };
-  localFeed.unshift(item);
-  if (!db) { renderFeed(localFeed); addScore(); if (cb) cb(); }
-  else db.collection('rooms').doc(roomId).collection('feed').add(item).then(() => { addScore(); if (cb) cb(); }).catch(() => {});
+  roomRef.child('round/answers/' + myRole).set({ name: myName, text, time });
+  roomRef.child('players/' + myRole + '/score').transaction(s => (s || 0) + 1);
+  roomRef.child('feed').push({
+    role: myRole,
+    name: myName,
+    category: labels[currentRound.mode] || currentRound.mode,
+    question: currentRound.question,
+    answer: text,
+    time,
+    ts: Date.now()
+  });
 }
 
-// === SALIN LINK ROOM & LOG OUT ===
+function renderFeed(feedObj) {
+  const box = document.getElementById('feedList');
+  const arr = Object.values(feedObj || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25);
+  if (!arr.length) {
+    box.innerHTML = '<div class="muted">Belum ada riwayat di room ini.</div>';
+    return;
+  }
+  box.innerHTML = arr.map(it => `
+    <div class="feed-item ${it.role !== myRole ? 'partner' : ''}">
+      <div class="feed-meta"><span>${it.role !== myRole ? '💞' : '✨'} ${esc(it.name)} · ${esc(it.category)}</span><span>${it.time || ''}</span></div>
+      <div style="font-size:.76rem;color:var(--muted);font-style:italic">${esc(it.question)}</div>
+      <div style="margin-top:3px">${esc(it.answer)}</div>
+    </div>`).join('');
+}
+
+function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
 function copyRoomLink() {
   const u = new URL(location.href);
   u.searchParams.set('room', roomId);
-  navigator.clipboard?.writeText(u.toString()).then(() => alert('Link room disalin! Kirim ke pasanganmu ya.')).catch(() => prompt('Salin link room ini:', u.toString()));
+  navigator.clipboard?.writeText(u.toString())
+    .then(() => alert(`Link room ${roomId} disalin! Kirim ke pasanganmu ya.`))
+    .catch(() => prompt('Salin link room ini:', u.toString()));
 }
 
 function clearLocalMedia() {
@@ -516,36 +505,25 @@ function clearLocalMedia() {
   ['photoInput', 'videoInput', 'audioInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 }
 
-async function clearRoomData(ask) {
-  if (ask && !confirm('Hapus semua chat & skor di room ini?')) return;
-  localFeed = [];
-  renderFeed([]);
-  if (db) {
-    try {
-      const ref = db.collection('rooms').doc(roomId).collection('feed');
-      const snap = await ref.get();
-      const batch = db.batch();
-      snap.forEach(d => batch.delete(d.ref));
-      await batch.commit();
-      await db.collection('rooms').doc(roomId).set({ p1Score: 0, p2Score: 0 }, { merge: true });
-    } catch (e) {}
-  }
-  localScores = { p1: 0, p2: 0 };
-  document.getElementById('score-p1').textContent = 0;
-  document.getElementById('score-p2').textContent = 0;
+function clearRoomData(ask) {
+  if (ask && !confirm('Hapus semua riwayat chat & jawaban di room ini?')) return;
+  if (roomRef) roomRef.child('feed').remove();
 }
 
 async function logoutAndClear() {
   if (!confirm('Log out dan hapus SEMUA foto, video, VN, dan riwayat chat room ini?')) return;
-  if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-  if (unsubFeed) { unsubFeed(); unsubFeed = null; }
   clearLocalMedia();
-  await clearRoomData(false);
+  if (roomRef) {
+    roomRef.off();
+    await roomRef.remove().catch(() => {});
+    roomRef = null;
+  }
   localStorage.clear();
   sessionStorage.clear();
   document.getElementById('gameScreen').classList.add('hidden');
   document.getElementById('lobbyScreen').classList.remove('hidden');
   document.getElementById('nameInput').value = '';
+  generateRoomCode();
 }
 
 function bindMedia(id, type) {
@@ -557,12 +535,11 @@ function bindMedia(id, type) {
     const url = URL.createObjectURL(file);
     mediaUrls.push(url);
     const area = document.getElementById('mediaPreviewArea');
-    const html = type === 'img'
-      ? `<img src="${url}" class="preview" alt="Foto sementara">`
-      : type === 'video'
-      ? `<video src="${url}" class="preview" controls playsinline></video>`
-      : `<audio src="${url}" style="width:100%;margin-top:8px" controls></audio>`;
-    area.insertAdjacentHTML('beforeend', html);
+    area.insertAdjacentHTML('beforeend',
+      type === 'img' ? `<img src="${url}" class="preview">`
+      : type === 'video' ? `<video src="${url}" class="preview" controls playsinline></video>`
+      : `<audio src="${url}" style="width:100%;margin-top:8px" controls></audio>`
+    );
     document.getElementById('mediaPreviewBox').classList.remove('hidden');
   });
 }
