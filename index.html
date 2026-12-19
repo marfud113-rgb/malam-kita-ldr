@@ -77,6 +77,7 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .feed-list{display:grid;gap:8px;max-height:240px;overflow-y:auto}
 .feed-item{background:#251c33;border:1px solid #4e3b59;border-radius:12px;padding:10px 12px;font-size:.85rem}
 .feed-item.partner{border-color:var(--pink);background:#331f3b}
+.feed-item img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
 .feed-meta{display:flex;justify-content:space-between;font-size:.73rem;color:var(--gold);margin-bottom:3px}
 input[type=file]{display:none}
 </style>
@@ -141,8 +142,25 @@ input[type=file]{display:none}
       <div id="syncText" class="muted" style="font-size:.75rem;margin-top:7px;text-align:center">Menghubungkan...</div>
     </div>
 
+    <!-- LAYAR PAP (SETELAH MASUK ROOM) -->
+    <div id="papView" class="hidden">
+      <div class="card" style="text-align:center">
+        <div class="kicker">📸 Sesi PAP Dulu</div>
+        <div class="q" style="min-height:auto;margin:10px 0 8px">Kirim PAP sebelum mulai main!</div>
+        <p class="muted" style="margin:0 0 14px">Bisa foto selfie sekarang atau pilih dari galeri. Otomatis terhapus saat Log Out.</p>
+        <div id="papPreviewWrap" class="hidden" style="margin-bottom:12px">
+          <img id="papPreviewImg" class="preview" alt="Preview PAP">
+        </div>
+        <div class="taskcontrols" style="justify-content:center">
+          <button class="btn dark" onclick="document.getElementById('papInput').click()">📸 Ambil / Pilih Foto</button>
+          <button id="papSendBtn" class="btn pink hidden" onclick="sendPapAndNext()">Kirim PAP & Lanjut →</button>
+          <button class="btn dark" onclick="skipPap()">Lewati</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MENU PILIHAN -->
-    <div id="menuView">
+    <div id="menuView" class="hidden">
       <div class="menu-title">Pilih satu permainan (layar pasangan ikut berpindah otomatis):</div>
       <div class="menu-grid">
         <button class="menu-card" onclick="startRound('kenal')"><span class="ico">💬</span><b>Kenal Aku</b><span>100 pertanyaan acak</span></button>
@@ -204,6 +222,7 @@ input[type=file]{display:none}
   </section>
 </div>
 
+<input id="papInput" type="file" accept="image/*" capture="user">
 <input id="photoInput" type="file" accept="image/*" capture="user">
 <input id="videoInput" type="file" accept="video/*" capture="user">
 <input id="audioInput" type="file" accept="audio/*">
@@ -224,7 +243,7 @@ const firebaseConfig = {
 
 let rtdb = null, roomRef = null, roomId = '', myRole = 'p1', myName = 'Pemain 1';
 let mediaUrls = [], currentRound = { mode: null, question: '', options: [], id: 0, answers: {} };
-let roomState = {};
+let roomState = {}, papDataUrl = '';
 
 try {
   firebase.initializeApp(firebaseConfig);
@@ -302,6 +321,9 @@ function enterRoom() {
   document.getElementById('roomLabel').textContent = roomId;
   document.getElementById('lobbyScreen').classList.add('hidden');
   document.getElementById('gameScreen').classList.remove('hidden');
+  document.getElementById('papView').classList.remove('hidden');
+  document.getElementById('menuView').classList.add('hidden');
+  document.getElementById('focusView').classList.add('hidden');
 
   if (!rtdb) {
     document.getElementById('syncText').textContent = 'Firebase tidak terhubung.';
@@ -356,6 +378,10 @@ function goMenuSynced() {
 }
 
 function renderRoundState(round) {
+  const papOpen = !document.getElementById('papView').classList.contains('hidden');
+  if (papOpen && (!round || !round.mode)) return;
+  if (round && round.mode) document.getElementById('papView').classList.add('hidden');
+
   const menu = document.getElementById('menuView');
   const focus = document.getElementById('focusView');
   if (!round || !round.mode) {
@@ -471,6 +497,7 @@ function renderFeed(feedObj) {
       <div class="feed-meta"><span>${it.role !== myRole ? '💞' : '✨'} ${esc(it.name)} · ${esc(it.category)}</span><span>${it.time || ''}</span></div>
       <div style="font-size:.76rem;color:var(--muted);font-style:italic">${esc(it.question)}</div>
       <div style="margin-top:3px">${esc(it.answer)}</div>
+      ${it.image ? `<img src="${it.image}" alt="PAP">` : ''}
     </div>`).join('');
 }
 
@@ -487,9 +514,12 @@ function copyRoomLink() {
 function clearLocalMedia() {
   mediaUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
   mediaUrls = [];
+  papDataUrl = '';
   document.getElementById('mediaPreviewArea').innerHTML = '';
   document.getElementById('mediaPreviewBox').classList.add('hidden');
-  ['photoInput', 'videoInput', 'audioInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('papPreviewWrap').classList.add('hidden');
+  document.getElementById('papSendBtn').classList.add('hidden');
+  ['papInput', 'photoInput', 'videoInput', 'audioInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 }
 
 function clearRoomData(ask) {
@@ -511,6 +541,45 @@ async function logoutAndClear() {
   document.getElementById('lobbyScreen').classList.remove('hidden');
   document.getElementById('nameInput').value = '';
   generateRoomCode();
+}
+
+document.getElementById('papInput').addEventListener('change', function () {
+  const file = this.files && this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    papDataUrl = e.target.result;
+    document.getElementById('papPreviewImg').src = papDataUrl;
+    document.getElementById('papPreviewWrap').classList.remove('hidden');
+    document.getElementById('papSendBtn').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+});
+
+function sendPapAndNext() {
+  if (roomRef && papDataUrl) {
+    const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    roomRef.child('feed').push({
+      role: myRole,
+      name: myName,
+      category: '📸 PAP',
+      question: 'PAP sebelum mulai main',
+      answer: 'Mengirim foto PAP',
+      image: papDataUrl,
+      time,
+      ts: Date.now()
+    });
+  }
+  papDataUrl = '';
+  document.getElementById('papPreviewWrap').classList.add('hidden');
+  document.getElementById('papSendBtn').classList.add('hidden');
+  document.getElementById('papInput').value = '';
+  skipPap();
+}
+
+function skipPap() {
+  document.getElementById('papView').classList.add('hidden');
+  document.getElementById('menuView').classList.remove('hidden');
 }
 
 function bindMedia(id, type) {
