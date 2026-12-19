@@ -57,7 +57,6 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .kicker{color:var(--gold);font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
 .counter{color:var(--muted);font-size:.78rem}
 .q{font-size:clamp(1.28rem,5vw,1.8rem);font-weight:800;line-height:1.32;margin:14px 0 18px;min-height:70px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
 .choices{display:grid;gap:10px}
 .choices button{background:var(--panel2);border:1px solid #755b80;color:var(--cream);padding:14px;border-radius:14px;text-align:left;font-weight:700;font-size:.95rem;cursor:pointer}
 .taskbox{margin-top:14px;padding:14px;background:#161120;border:1px solid #523e5c;border-radius:16px}
@@ -65,7 +64,6 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .status{font-size:.82rem;color:var(--gold);margin-top:8px;min-height:18px}
 .preview{width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:10px;background:#0f0b15}
 
-/* KOTAK KOREKSI 2 JAWABAN */
 .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .ans-card{background:#241a33;border:1px solid #624a6e;border-radius:14px;padding:12px}
 .ans-card.mine{border-color:var(--pink)}
@@ -95,9 +93,9 @@ input[type=file]{display:none}
 
     <div class="form-stack">
       <div>
-        <label class="label">Kode Room (otomatis dari sistem)</label>
+        <label class="label">Kode Room (otomatis / bisa tempel kode)</label>
         <div class="code-row">
-          <input id="roomInput" class="input" readonly>
+          <input id="roomInput" class="input" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')">
           <button class="btn dark" onclick="generateRoomCode()">🔄 Buat Baru</button>
         </div>
       </div>
@@ -143,7 +141,7 @@ input[type=file]{display:none}
       <div id="syncText" class="muted" style="font-size:.75rem;margin-top:7px;text-align:center">Menghubungkan...</div>
     </div>
 
-    <!-- MENU PILIHAN (DISEMBUNYIKAN SAAT MASUK KE SALAH SATU MODE) -->
+    <!-- MENU PILIHAN -->
     <div id="menuView">
       <div class="menu-title">Pilih satu permainan (layar pasangan ikut berpindah otomatis):</div>
       <div class="menu-grid">
@@ -157,7 +155,7 @@ input[type=file]{display:none}
       </div>
     </div>
 
-    <!-- MODE FOKUS (1 PERTANYAAN SAMA UNTUK BERDUA, TANPA TIMER) -->
+    <!-- MODE FOKUS -->
     <div id="focusView" class="hidden">
       <div class="focus-head">
         <button class="btn dark mini" onclick="goMenuSynced()">← Menu Utama</button>
@@ -167,11 +165,8 @@ input[type=file]{display:none}
       <div class="card">
         <div id="focusKicker" class="kicker">GAME</div>
         <div id="focusQ" class="q"></div>
-
-        <!-- Form Jawab -->
         <div id="answerArea"></div>
 
-        <!-- Kotak Koreksi Dua Jawaban -->
         <div id="compareBox" class="taskbox hidden">
           <div class="kicker" style="margin-bottom:4px">✨ Koreksi Jawaban Berdua</div>
           <div id="compareStatus" class="muted" style="font-size:.8rem"></div>
@@ -191,7 +186,6 @@ input[type=file]{display:none}
         </div>
       </div>
 
-      <!-- Pratinjau Media Sementara -->
       <div id="mediaPreviewBox" class="taskbox hidden">
         <div class="muted" style="margin-bottom:6px">📎 Media sementara (terhapus saat Log Out):</div>
         <div id="mediaPreviewArea"></div>
@@ -199,7 +193,7 @@ input[type=file]{display:none}
       </div>
     </div>
 
-    <!-- RIWAYAT CHAT / JAWABAN ROOM -->
+    <!-- RIWAYAT CHAT -->
     <div class="feedbox">
       <div class="feedbox-head">
         <h3>💞 Riwayat Koreksi & Chat Room</h3>
@@ -214,7 +208,6 @@ input[type=file]{display:none}
 <input id="videoInput" type="file" accept="video/*" capture="user">
 <input id="audioInput" type="file" accept="audio/*">
 
-<!-- Firebase Realtime Database SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -238,7 +231,6 @@ try {
   rtdb = firebase.database();
 } catch (e) { console.warn('Firebase RTDB error:', e); }
 
-// === KODE ROOM OTOMATIS DARI SISTEM ===
 function generateRoomCode() {
   const num = Math.floor(1000 + Math.random() * 9000);
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -254,7 +246,6 @@ if (urlRoom) {
   generateRoomCode();
 }
 
-// === BANK 100 ITEM PER KATEGORI ===
 const gen = (a, b) => {
   const out = [];
   for (const x of a) for (const y of b) if (out.length < 100) out.push(x.replace('{y}', y));
@@ -319,10 +310,9 @@ function enterRoom() {
 
   roomRef = rtdb.ref('rooms/' + roomId);
   const playerRef = roomRef.child('players/' + myRole);
-  playerRef.set({ name: myName, online: true, score: 0 });
+  playerRef.update({ name: myName, online: true });
   playerRef.onDisconnect().update({ online: false });
 
-  // Dengarkan seluruh state room secara real-time
   roomRef.on('value', snap => {
     roomState = snap.val() || {};
     updateHeader();
@@ -347,20 +337,18 @@ function updateHeader() {
   document.getElementById('dot-p2').classList.toggle('online', !!p2.online);
 }
 
-// === MULAI PERTANYAAN SAMA UNTUK BERDUA ===
 function startRound(mode) {
   if (!roomRef) return;
   const idx = Math.floor(Math.random() * sets[mode].length);
   const raw = sets[mode][idx];
-  const payload = {
+  roomRef.child('round').set({
     mode,
     id: Date.now(),
     idx: idx + 1,
     question: mode === 'pilih' ? 'Kalau harus memilih satu, kamu lebih suka mana?' : raw,
     options: mode === 'pilih' ? raw : null,
     answers: {}
-  };
-  roomRef.child('round').set(payload);
+  });
 }
 
 function goMenuSynced() {
@@ -419,13 +407,12 @@ function renderRoundState(round) {
     ansArea.classList.add('hidden');
   }
 
-  // KOTAK KOREKSI DUA JAWABAN
   const cmpBox = document.getElementById('compareBox');
   const players = roomState.players || {};
-  const p1Name = (players.p1 && players.p1.name) || 'Pemain 1';
-  const p2Name = (players.p2 && players.p2.name) || 'Pemain 2';
-  document.getElementById('cmp-name-p1').textContent = p1Name;
-  document.getElementById('cmp-name-p2').textContent = p2Name;
+  document.getElementById('cmp-name-p1').textContent = (players.p1 && players.p1.name) || 'Pemain 1';
+  document.getElementById('cmp-name-p2').textContent = (players.p2 && players.p2.name) || 'Pemain 2';
+  document.getElementById('card-p1').classList.toggle('mine', myRole === 'p1');
+  document.getElementById('card-p2').classList.toggle('mine', myRole === 'p2');
 
   if (myAns || otherAns) {
     cmpBox.classList.remove('hidden');
