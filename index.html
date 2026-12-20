@@ -546,14 +546,35 @@ async function logoutAndClear() {
 document.getElementById('papInput').addEventListener('change', function () {
   const file = this.files && this.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    papDataUrl = e.target.result;
+
+  const img = new Image();
+  const objUrl = URL.createObjectURL(file);
+
+  img.onload = () => {
+    const maxWidth = 600; // lebar maksimal (px)
+    const scale = Math.min(1, maxWidth / img.width);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    // Kompres jadi JPEG kualitas 0.6 (~40-80 KB)
+    papDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+    URL.revokeObjectURL(objUrl);
+
     document.getElementById('papPreviewImg').src = papDataUrl;
     document.getElementById('papPreviewWrap').classList.remove('hidden');
     document.getElementById('papSendBtn').classList.remove('hidden');
   };
-  reader.readAsDataURL(file);
+
+  img.onerror = () => {
+    URL.revokeObjectURL(objUrl);
+    alert('Gagal membaca foto. Coba pilih foto lain ya.');
+  };
+
+  img.src = objUrl;
 });
 
 function sendPapAndNext() {
