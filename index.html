@@ -74,10 +74,11 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .feedbox{margin-top:16px;padding:14px;background:#181222;border:1px solid #574263;border-radius:18px}
 .feedbox-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .feedbox h3{margin:0;font-size:.94rem;color:#ffd9e8}
-.feed-list{display:grid;gap:8px;max-height:240px;overflow-y:auto}
+.feed-list{display:grid;gap:8px;max-height:300px;overflow-y:auto}
 .feed-item{background:#251c33;border:1px solid #4e3b59;border-radius:12px;padding:10px 12px;font-size:.85rem}
 .feed-item.partner{border-color:var(--pink);background:#331f3b}
-.feed-item img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
+.feed-item img{max-width:100%;border-radius:10px;margin-top:6px;display:block;max-height:240px}
+.feed-item audio{width:100%;margin-top:6px;display:block}
 .feed-meta{display:flex;justify-content:space-between;font-size:.73rem;color:var(--gold);margin-bottom:3px}
 input[type=file]{display:none}
 </style>
@@ -142,12 +143,12 @@ input[type=file]{display:none}
       <div id="syncText" class="muted" style="font-size:.75rem;margin-top:7px;text-align:center">Menghubungkan...</div>
     </div>
 
-    <!-- LAYAR PAP (SETELAH MASUK ROOM) -->
+    <!-- LAYAR PAP (HANYA DI AWAL LOGIN) -->
     <div id="papView" class="hidden">
       <div class="card" style="text-align:center">
         <div class="kicker">📸 Sesi PAP Dulu</div>
         <div class="q" style="min-height:auto;margin:10px 0 8px">Kirim PAP sebelum mulai main!</div>
-        <p class="muted" style="margin:0 0 14px">Bisa foto selfie sekarang atau pilih dari galeri. Otomatis terhapus saat Log Out.</p>
+        <p class="muted" style="margin:0 0 14px">Bisa foto selfie sekarang atau pilih dari galeri. Otomatis terkompresi & terhapus saat Log Out.</p>
         <div id="papPreviewWrap" class="hidden" style="margin-bottom:12px">
           <img id="papPreviewImg" class="preview" alt="Preview PAP">
         </div>
@@ -159,17 +160,18 @@ input[type=file]{display:none}
       </div>
     </div>
 
-    <!-- MENU PILIHAN -->
+    <!-- MENU PILIHAN (8 MODE PAS 2 KOLOM) -->
     <div id="menuView" class="hidden">
       <div class="menu-title">Pilih satu permainan (layar pasangan ikut berpindah otomatis):</div>
       <div class="menu-grid">
         <button class="menu-card" onclick="startRound('kenal')"><span class="ico">💬</span><b>Kenal Aku</b><span>100 pertanyaan acak</span></button>
         <button class="menu-card" onclick="startRound('pilih')"><span class="ico">💞</span><b>Pilih Satu</b><span>100 pilihan acak</span></button>
         <button class="menu-card" onclick="startRound('truth')"><span class="ico">💗</span><b>Truth</b><span>100 pertanyaan jujur</span></button>
-        <button class="menu-card" onclick="startRound('dare')"><span class="ico">🔥</span><b>Dare</b><span>100 tantangan berani</span></button>
-        <button class="menu-card" onclick="startRound('misi')"><span class="ico">🌟</span><b>Misi</b><span>100 misi LDR acak</span></button>
+        <button class="menu-card" onclick="startRound('dare')"><span class="ico">🔥</span><b>Dare</b><span>100 tantangan (teks/VN)</span></button>
+        <button class="menu-card" onclick="startRound('misi')"><span class="ico">🌟</span><b>Misi</b><span>100 misi (teks/VN)</span></button>
         <button class="menu-card" onclick="startRound('hati')"><span class="ico">💌</span><b>Isi Hati</b><span>100 obrolan dalam</span></button>
-        <button class="menu-card" style="grid-column:1/-1" onclick="startRound('acak')"><span class="ico">🎁</span><b>Kejutan Acak</b><span>100 tantangan kilat</span></button>
+        <button class="menu-card" onclick="startRound('cerita')"><span class="ico">🎙️</span><b>Cerita Sini</b><span>Khusus VN min. 15 dtk</span></button>
+        <button class="menu-card" onclick="startRound('acak')"><span class="ico">🎁</span><b>Kejutan Acak</b><span>100 tantangan kilat</span></button>
       </div>
     </div>
 
@@ -204,17 +206,22 @@ input[type=file]{display:none}
         </div>
       </div>
 
-      <div id="mediaPreviewBox" class="taskbox hidden">
-        <div class="muted" style="margin-bottom:6px">📎 Media sementara (terhapus saat Log Out):</div>
-        <div id="mediaPreviewArea"></div>
-        <div class="taskcontrols"><button class="btn danger mini" onclick="clearLocalMedia()">Hapus Media</button></div>
+      <!-- Pratinjau VN Sebelum Dikirim -->
+      <div id="vnPreviewBox" class="taskbox hidden">
+        <div class="muted" style="margin-bottom:6px">🎙️ VN siap dikirim (maks 200 KB, terhapus otomatis saat Log Out):</div>
+        <div id="vnPreviewArea"></div>
+        <div class="taskcontrols">
+          <button id="sendVnBtn" class="btn pink" onclick="sendPendingVn()">📤 Kirim VN ke Pasangan</button>
+          <button class="btn danger mini" onclick="clearLocalMedia()">Hapus</button>
+        </div>
+        <div id="vnStatus" class="status"></div>
       </div>
     </div>
 
-    <!-- RIWAYAT CHAT -->
+    <!-- RIWAYAT CHAT (MAKS 12 TERAKHIR AGAR HEMAT KUOTA) -->
     <div class="feedbox">
       <div class="feedbox-head">
-        <h3>💞 Riwayat Koreksi & Chat Room</h3>
+        <h3>💞 Riwayat Koreksi & Chat (12 terakhir)</h3>
         <button class="btn dark mini" onclick="clearRoomData(true)">🧹 Hapus Chat</button>
       </div>
       <div id="feedList" class="feed-list"><div class="muted">Belum ada riwayat di room ini.</div></div>
@@ -223,8 +230,6 @@ input[type=file]{display:none}
 </div>
 
 <input id="papInput" type="file" accept="image/*" capture="user">
-<input id="photoInput" type="file" accept="image/*" capture="user">
-<input id="videoInput" type="file" accept="video/*" capture="user">
 <input id="audioInput" type="file" accept="audio/*">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -242,8 +247,11 @@ const firebaseConfig = {
 };
 
 let rtdb = null, roomRef = null, roomId = '', myRole = 'p1', myName = 'Pemain 1';
-let mediaUrls = [], currentRound = { mode: null, question: '', options: [], id: 0, answers: {} };
-let roomState = {}, papDataUrl = '';
+let currentRound = { mode: null, question: '', options: [], id: 0, answers: {} };
+let playersState = {}, feedMap = {};
+let papDataUrl = '', pendingVnDataUrl = '';
+const MAX_FEED = 12;
+const MAX_VN_BYTES = 200 * 1024; // Maks 200 KB agar super hemat kuota
 
 try {
   firebase.initializeApp(firebaseConfig);
@@ -290,23 +298,27 @@ const sets = {
     ["hubungan jarak jauh ini","pertemuan pertama kita","cara kita bertengkar & baikan","panggilan malam kita","rencana masa depan","rasa cemburu kecil","komunikasi harian","dukungan emosional","kenangan paling lucu","arti kesetiaan"]
   ),
   dare: gen(
-    ["Kirim {y} yang paling menggambarkan suasana hatimu sekarang.","Buat {y} dalam 30 detik khusus untuk membuatku tersenyum.","Tunjukkan atau ceritakan {y} dengan ekspresi paling serius.","Lakukan {y} tanpa boleh tertawa selama 15 detik.","Berikan {y} terbaikmu dengan gaya seolah kita baru jadian.","Kirim {y} yang belum pernah kamu lakukan sebelumnya untukku.","Ubah gaya bicaramu jadi lebih manja lalu kirim {y}.","Sebutkan 3 alasan kamu sayang aku sambil mengirim {y}.","Bayangkan kita sedang kencan, lalu kirim {y} sebagai pembuka.","Tutup mata sejenak, pikirkan aku, lalu kirim {y} pertamamu."],
-    ["voice note 10 detik","foto langit atau sekitarmu","pantun cinta dadakan","panggilan sayang baru","selfie ekspresi konyol","lirik lagu romantis","pesan 1 kalimat manis","video lambaian tangan","gaya chat khas aku","cerita lucu hari ini"]
+    ["Lakukan {y} yang paling menggambarkan suasana hatimu sekarang.","Buat {y} dalam 30 detik khusus untuk membuatku tersenyum.","Ceritakan {y} dengan ekspresi paling serius.","Lakukan {y} tanpa boleh tertawa selama 15 detik.","Berikan {y} terbaikmu dengan gaya seolah kita baru jadian.","Kirim {y} yang belum pernah kamu lakukan sebelumnya untukku.","Ubah gaya bicaramu jadi lebih manja lalu kirim {y}.","Sebutkan 3 alasan kamu sayang aku lewat {y}.","Bayangkan kita sedang kencan, lalu kirim {y} sebagai pembuka.","Tutup mata sejenak, pikirkan aku, lalu kirim {y} pertamamu."],
+    ["voice note 15 detik","pantun cinta dadakan","panggilan sayang baru","lirik lagu romantis","pesan 1 kalimat manis","gaya chat khas aku","cerita lucu hari ini","ucapan selamat malam","janji kecil manis","kalimat penyemangat"]
   ),
   misi: gen(
     ["Misi malam ini: {y} sebelum kita selesai bermain.","Misi spesial: kirimkan {y} yang paling jujur dari hatimu.","Misi singkat: buat pasanganmu tertawa dengan {y}.","Misi hangat: bagikan {y} untuk menyemangati hari esok.","Misi kenangan: tulis atau rekam {y} favorit kalian.","Misi kreatif: susun {y} versi paling romantis menurutmu.","Misi santai: ceritakan {y} yang terjadi hari ini.","Misi LDR: jadwalkan {y} untuk minggu ini.","Misi rahasia: siapkan {y} untuk pertemuan berikutnya.","Misi penutup: akhiri malam dengan {y} yang menenangkan."],
-    ["1 kalimat penyemangat","3 hal yang kamu syukuri dariku","foto benda yang mengingatkanmu padaku","judul lagu yang menggambarkan kita","cerita paling kocak hari ini","ucapan selamat malam kreatif","daftar 3 tempat impian","rencana kencan sederhana","rekaman suara penuh rindu","foto minuman atau camilanmu"]
+    ["1 kalimat penyemangat","3 hal yang kamu syukuri dariku","cerita benda yang mengingatkanmu padaku","judul lagu yang menggambarkan kita","cerita paling kocak hari ini","ucapan selamat malam kreatif","daftar 3 tempat impian","rencana kencan sederhana","rekaman suara penuh rindu","deskripsi camilan favoritmu"]
   ),
   hati: gen(
     ["Dari hati terdalam, apa arti {y} bagimu sekarang?","Apa harapan terbesarmu untuk kita dalam hal {y}?","Bagaimana perasaanmu saat kita berhasil melewati {y}?","Apa janji kecil yang ingin kamu pegang soal {y}?","Kalimat apa yang paling ingin kamu dengar dariku saat {y}?","Hal apa dari dirimu yang paling kamu jaga demi {y}?","Kapan kamu merasa paling aman bersamaku meskipun {y}?","Apa pelajaran paling berharga yang kamu dapat dari {y}?","Seandainya aku memelukmu sekarang, apa yang kamu bisikkan soal {y}?","Apa yang tidak ingin pernah berubah dari kita meski ada {y}?"],
     ["jarak yang memisahkan","waktu yang sibuk","perbedaan pendapat","rindu yang berat","masa depan bersama","rasa percaya penuh","kebiasaan kecil kita","masa-masa sulit","mimpi sederhana kita","hari pertemuan nanti"]
   ),
+  cerita: gen(
+    ["Ceritakan soal {y} pakai VN minimal 15 detik ya (atau ketik kalau lagi nggak bisa).","Curhat singkat tentang {y} lewat VN min. 15 detik, aku dengerin.","Gimana perasaanmu hari ini soal {y}? Rekam VN min. 15 detik ya.","Kalau boleh cerita jujur soal {y}, apa yang mau kamu sampaikan? (VN min. 15 detik)","Ceritain momen kecil soal {y} yang bikin kamu keinget aku. (VN min. 15 detik)","Lagi pengen denger suaramu nih—cerita soal {y} min. 15 detik ya.","Apa satu hal tentang {y} yang hari ini bikin kamu kepikiran? (VN min. 15 detik)","Coba rekam VN min. 15 detik tentang {y} dengan nada paling santai.","Bagikan cerita pendek soal {y} sebelum kita tidur nanti. (VN min. 15 detik)","Ceritakan versi paling jujur dari {y} lewat VN min. 15 detik."],
+    ["harimu hari ini","hal paling bikin kangen","kejadian lucu tadi","sesuatu yang bikin capek","harapan buat besok","momen manis kita","perasaanmu sekarang","lagu yang lagi kamu suka","rencana ketemu nanti","satu pesan buat aku"]
+  ),
   acak: gen(
     ["🎁 Kejutan: {y} sekarang juga tanpa banyak mikir!","🎁 Bonus manis: berikan {y} yang bikin hati hangat.","🎁 Tantangan kilat: lakukan {y} dalam 1 menit.","🎁 Momen spesial: bagikan {y} untuk disimpan malam ini.","🎁 Hadiah kecil: kirimkan {y} terbaikmu.","🎁 Kartu emas: bebas minta {y} ke pasanganmu!","🎁 Sinyal cinta: tunjukkan {y} paling tulus.","🎁 Rejeki LDR: waktunya berbagi {y}.","🎁 Kotak rahasia: ceritakan {y} dengan jujur.","🎁 Penutup manis: simpan energi untuk {y}."],
-    ["1 pujian tulus","panggilan sayang baru","1 lagu pengantar tidur","3 emoji yang menggambarkan aku","1 doa baik untuk esok","rencana pelukan pertama","foto pemandangan sekitar","ucapan terima kasih paling dalam","cerita awal jatuh cinta","harapan untuk bulan depan"]
+    ["1 pujian tulus","panggilan sayang baru","1 lagu pengantar tidur","3 emoji yang menggambarkan aku","1 doa baik untuk esok","rencana pelukan pertama","cerita sekitar kamu","ucapan terima kasih paling dalam","cerita awal jatuh cinta","harapan untuk bulan depan"]
   )
 };
-const labels = { kenal:'💬 KENAL AKU', pilih:'💞 PILIH SATU', truth:'💗 TRUTH', dare:'🔥 DARE', misi:'🌟 MISI LDR', hati:'💌 ISI HATI', acak:'🎁 KEJUTAN' };
+const labels = { kenal:'💬 KENAL AKU', pilih:'💞 PILIH SATU', truth:'💗 TRUTH', dare:'🔥 DARE', misi:'🌟 MISI LDR', hati:'💌 ISI HATI', cerita:'🎙️ CERITA SINI', acak:'🎁 KEJUTAN' };
 
 function selectRole(role) {
   myRole = role;
@@ -330,18 +342,29 @@ function enterRoom() {
     return;
   }
 
+  feedMap = {};
   roomRef = rtdb.ref('rooms/' + roomId);
   const playerRef = roomRef.child('players/' + myRole);
   playerRef.update({ name: myName, online: true });
   playerRef.onDisconnect().update({ online: false });
 
-  roomRef.on('value', snap => {
-    roomState = snap.val() || {};
+  roomRef.child('players').on('value', snap => {
+    playersState = snap.val() || {};
     updateHeader();
-    renderRoundState(roomState.round || null);
-    renderFeed(roomState.feed || {});
-  }, err => {
-    document.getElementById('syncText').textContent = 'Gagal baca DB: ' + err.message;
+  });
+
+  roomRef.child('round').on('value', snap => {
+    renderRoundState(snap.val() || null);
+  });
+
+  const feedRef = roomRef.child('feed').limitToLast(MAX_FEED);
+  feedRef.on('child_added', snap => {
+    feedMap[snap.key] = snap.val();
+    renderFeed();
+  });
+  feedRef.on('child_removed', snap => {
+    delete feedMap[snap.key];
+    renderFeed();
   });
 
   document.getElementById('syncDot').classList.add('online');
@@ -349,8 +372,7 @@ function enterRoom() {
 }
 
 function updateHeader() {
-  const players = roomState.players || {};
-  const p1 = players.p1 || {}, p2 = players.p2 || {};
+  const p1 = playersState.p1 || {}, p2 = playersState.p2 || {};
   document.getElementById('label-p1').textContent = p1.name || 'Pemain 1';
   document.getElementById('label-p2').textContent = p2.name || 'Pemain 2';
   document.getElementById('score-p1').textContent = p1.score || 0;
@@ -412,17 +434,28 @@ function renderRoundState(round) {
         ansArea.innerHTML = `<div class="choices">${round.options.map(opt =>
           `<button onclick="submitAnswer(${JSON.stringify(opt).replace(/"/g,'&quot;')})">${esc(opt)}</button>`
         ).join('')}</div>`;
+      } else if (round.mode === 'cerita' || round.mode === 'dare' || round.mode === 'misi') {
+        const info = round.mode === 'cerita'
+          ? '🎙️ Utamakan VN minimal <b>15 detik</b> (maks 200 KB). Kalau lagi nggak bisa bersuara, ketik juga boleh.'
+          : '🎙️ Bisa jawab pakai <b>VN</b> (maks 200 KB) atau langsung ketik di bawah.';
+        ansArea.innerHTML = `
+          <div class="taskbox">
+            <div class="muted" style="font-size:.8rem;margin-bottom:8px">${info}</div>
+            <div class="taskcontrols" style="margin-bottom:10px">
+              <button class="btn pink" onclick="document.getElementById('audioInput').click()">🎙️ Pilih / Rekam VN</button>
+            </div>
+            <textarea id="roundInput" class="textarea" placeholder="Atau tulis jawabanmu di sini..."></textarea>
+            <div class="taskcontrols">
+              <button class="btn dark" onclick="submitTextAnswer()">✨ Kirim Jawaban Teks</button>
+            </div>
+            <div id="roundStatus" class="status"></div>
+          </div>`;
       } else {
-        const mediaBtns = (round.mode === 'misi' || round.mode === 'dare')
-          ? `<button class="btn dark" onclick="document.getElementById('photoInput').click()">📸 Foto</button>
-             <button class="btn dark" onclick="document.getElementById('videoInput').click()">🎥 Video</button>
-             <button class="btn dark" onclick="document.getElementById('audioInput').click()">🎙️ VN</button>` : '';
         ansArea.innerHTML = `
           <div class="taskbox">
             <textarea id="roundInput" class="textarea" placeholder="Tulis jawabanmu (tidak ada timer, santai aja)..."></textarea>
             <div class="taskcontrols">
               <button class="btn pink" onclick="submitTextAnswer()">✨ Kirim Jawaban</button>
-              ${mediaBtns}
             </div>
             <div id="roundStatus" class="status"></div>
           </div>`;
@@ -434,16 +467,15 @@ function renderRoundState(round) {
   }
 
   const cmpBox = document.getElementById('compareBox');
-  const players = roomState.players || {};
-  document.getElementById('cmp-name-p1').textContent = (players.p1 && players.p1.name) || 'Pemain 1';
-  document.getElementById('cmp-name-p2').textContent = (players.p2 && players.p2.name) || 'Pemain 2';
+  document.getElementById('cmp-name-p1').textContent = (playersState.p1 && playersState.p1.name) || 'Pemain 1';
+  document.getElementById('cmp-name-p2').textContent = (playersState.p2 && playersState.p2.name) || 'Pemain 2';
   document.getElementById('card-p1').classList.toggle('mine', myRole === 'p1');
   document.getElementById('card-p2').classList.toggle('mine', myRole === 'p2');
 
   if (myAns || otherAns) {
     cmpBox.classList.remove('hidden');
     if (answers.p1 && answers.p2) {
-      document.getElementById('compareStatus').textContent = 'Kedua pemain sudah menjawab! Silakan saling membaca & mengoreksi.';
+      document.getElementById('compareStatus').textContent = 'Kedua pemain sudah menjawab! Silakan saling membaca & mendengarkan.';
       document.getElementById('cmp-ans-p1').textContent = answers.p1.text;
       document.getElementById('cmp-ans-p2').textContent = answers.p2.text;
     } else {
@@ -469,12 +501,23 @@ function submitTextAnswer() {
   submitAnswer(text);
 }
 
+function pushFeedAndTrim(payload) {
+  if (!roomRef) return Promise.resolve();
+  return roomRef.child('feed').push(payload).then(() => {
+    const keys = Object.keys(feedMap).sort();
+    while (keys.length > MAX_FEED) {
+      const oldest = keys.shift();
+      roomRef.child('feed/' + oldest).remove().catch(() => {});
+    }
+  });
+}
+
 function submitAnswer(text) {
   if (!roomRef || !currentRound.mode) return;
   const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   roomRef.child('round/answers/' + myRole).set({ name: myName, text, time });
   roomRef.child('players/' + myRole + '/score').transaction(s => (s || 0) + 1);
-  roomRef.child('feed').push({
+  pushFeedAndTrim({
     role: myRole,
     name: myName,
     category: labels[currentRound.mode] || currentRound.mode,
@@ -485,9 +528,9 @@ function submitAnswer(text) {
   });
 }
 
-function renderFeed(feedObj) {
+function renderFeed() {
   const box = document.getElementById('feedList');
-  const arr = Object.values(feedObj || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25);
+  const arr = Object.values(feedMap).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   if (!arr.length) {
     box.innerHTML = '<div class="muted">Belum ada riwayat di room ini.</div>';
     return;
@@ -498,6 +541,7 @@ function renderFeed(feedObj) {
       <div style="font-size:.76rem;color:var(--muted);font-style:italic">${esc(it.question)}</div>
       <div style="margin-top:3px">${esc(it.answer)}</div>
       ${it.image ? `<img src="${it.image}" alt="PAP">` : ''}
+      ${it.audio ? `<audio src="${it.audio}" controls></audio>` : ''}
     </div>`).join('');
 }
 
@@ -512,14 +556,14 @@ function copyRoomLink() {
 }
 
 function clearLocalMedia() {
-  mediaUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
-  mediaUrls = [];
   papDataUrl = '';
-  document.getElementById('mediaPreviewArea').innerHTML = '';
-  document.getElementById('mediaPreviewBox').classList.add('hidden');
+  pendingVnDataUrl = '';
+  document.getElementById('vnPreviewArea').innerHTML = '';
+  document.getElementById('vnPreviewBox').classList.add('hidden');
+  document.getElementById('vnStatus').textContent = '';
   document.getElementById('papPreviewWrap').classList.add('hidden');
   document.getElementById('papSendBtn').classList.add('hidden');
-  ['papInput', 'photoInput', 'videoInput', 'audioInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['papInput', 'audioInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 }
 
 function clearRoomData(ask) {
@@ -528,13 +572,16 @@ function clearRoomData(ask) {
 }
 
 async function logoutAndClear() {
-  if (!confirm('Log out dan hapus SEMUA foto, video, VN, dan riwayat chat room ini?')) return;
+  if (!confirm('Log out dan hapus SEMUA foto PAP, VN, dan riwayat chat room ini?')) return;
   clearLocalMedia();
   if (roomRef) {
-    roomRef.off();
+    roomRef.child('players').off();
+    roomRef.child('round').off();
+    roomRef.child('feed').off();
     await roomRef.remove().catch(() => {});
     roomRef = null;
   }
+  feedMap = {};
   localStorage.clear();
   sessionStorage.clear();
   document.getElementById('gameScreen').classList.add('hidden');
@@ -543,44 +590,36 @@ async function logoutAndClear() {
   generateRoomCode();
 }
 
+// === KOMPRESI PAP EKSTRA HEMAT (420px, kualitas 0.5) ===
 document.getElementById('papInput').addEventListener('change', function () {
   const file = this.files && this.files[0];
   if (!file) return;
-
   const img = new Image();
   const objUrl = URL.createObjectURL(file);
-
   img.onload = () => {
-    const maxWidth = 600; // lebar maksimal (px)
+    const maxWidth = 420;
     const scale = Math.min(1, maxWidth / img.width);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(img.width * scale);
     canvas.height = Math.round(img.height * scale);
-
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-    // Kompres jadi JPEG kualitas 0.6 (~40-80 KB)
-    papDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    papDataUrl = canvas.toDataURL('image/jpeg', 0.5);
     URL.revokeObjectURL(objUrl);
-
     document.getElementById('papPreviewImg').src = papDataUrl;
     document.getElementById('papPreviewWrap').classList.remove('hidden');
     document.getElementById('papSendBtn').classList.remove('hidden');
   };
-
   img.onerror = () => {
     URL.revokeObjectURL(objUrl);
     alert('Gagal membaca foto. Coba pilih foto lain ya.');
   };
-
   img.src = objUrl;
 });
 
 function sendPapAndNext() {
   if (roomRef && papDataUrl) {
     const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    roomRef.child('feed').push({
+    pushFeedAndTrim({
       role: myRole,
       name: myName,
       category: '📸 PAP',
@@ -603,26 +642,50 @@ function skipPap() {
   document.getElementById('menuView').classList.remove('hidden');
 }
 
-function bindMedia(id, type) {
-  const inp = document.getElementById(id);
-  if (!inp) return;
-  inp.addEventListener('change', () => {
-    const file = inp.files?.[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    mediaUrls.push(url);
-    const area = document.getElementById('mediaPreviewArea');
-    area.insertAdjacentHTML('beforeend',
-      type === 'img' ? `<img src="${url}" class="preview">`
-      : type === 'video' ? `<video src="${url}" class="preview" controls playsinline></video>`
-      : `<audio src="${url}" style="width:100%;margin-top:8px" controls></audio>`
-    );
-    document.getElementById('mediaPreviewBox').classList.remove('hidden');
+// === VN UNTUK CERITA SINI, DARE, & MISI (MAKS 200 KB) ===
+document.getElementById('audioInput').addEventListener('change', function () {
+  const file = this.files && this.files[0];
+  if (!file) return;
+  if (file.size > MAX_VN_BYTES) {
+    alert(`Ukuran VN terlalu besar (${Math.round(file.size / 1024)} KB). Maksimal 200 KB ya agar tetap hemat kuota.`);
+    this.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    pendingVnDataUrl = e.target.result;
+    document.getElementById('vnPreviewArea').innerHTML = `<audio src="${pendingVnDataUrl}" style="width:100%" controls></audio>`;
+    document.getElementById('vnPreviewBox').classList.remove('hidden');
+    document.getElementById('vnStatus').textContent = '';
+  };
+  reader.readAsDataURL(file);
+});
+
+function sendPendingVn() {
+  if (!roomRef || !pendingVnDataUrl) return;
+  const st = document.getElementById('vnStatus');
+  const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const cat = labels[currentRound.mode] || '🎙️ VN';
+  st.textContent = 'Mengirim VN...';
+  pushFeedAndTrim({
+    role: myRole,
+    name: myName,
+    category: cat,
+    question: currentRound.question || 'Tantangan VN',
+    answer: '🎙️ Mengirim VN (dengarkan di bawah)',
+    audio: pendingVnDataUrl,
+    time,
+    ts: Date.now()
+  }).then(() => {
+    clearLocalMedia();
+    if (currentRound.mode) {
+      roomRef.child('round/answers/' + myRole).set({ name: myName, text: '🎙️ Sudah kirim VN (dengarkan di riwayat bawah)', time });
+      roomRef.child('players/' + myRole + '/score').transaction(s => (s || 0) + 1);
+    }
+  }).catch(err => {
+    st.textContent = 'Gagal kirim VN: ' + err.message;
   });
 }
-bindMedia('photoInput', 'img');
-bindMedia('videoInput', 'video');
-bindMedia('audioInput', 'audio');
 </script>
 </body>
 </html>
