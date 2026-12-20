@@ -86,6 +86,8 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .feed-item img{max-width:100%;border-radius:10px;margin-top:6px;display:block;max-height:240px}
 .feed-item audio{width:100%;margin-top:6px;display:block}
 .feed-meta{display:flex;justify-content:space-between;font-size:.73rem;color:var(--gold);margin-bottom:3px}
+.chat-composer{display:flex;gap:6px;margin-top:10px;align-items:center}
+.chat-composer .input{padding:9px 11px;font-size:.86rem}
 input[type=file]{display:none}
 </style>
 </head>
@@ -148,7 +150,7 @@ input[type=file]{display:none}
         </div>
       </div>
 
-      <!-- PEMUTAR INSTRUMEN (KONTROL KHUSUS PEMAIN 1, SUARA UNTUK BERDUA) -->
+      <!-- PEMUTAR INSTRUMEN 15 MENIT (KONTROL KHUSUS PEMAIN 1, SUARA UNTUK BERDUA) -->
       <div class="musicbar">
         <div class="music-info">
           <span>🎵</span>
@@ -157,17 +159,10 @@ input[type=file]{display:none}
         <div class="music-ctrl">
           <select id="musicSelect" class="music-select hidden" onchange="p1ChangeMusic()">
             <option value="off">Mati</option>
-            <option value="lofi">Malam Hangat</option>
-            <option value="box">Kotak Musik</option>
-            <option value="rain">Hujan Lembut</option>
-            <option value="heart">Melodi Rindu (ala My Heart)</option>
-            <option value="piano">Piano Senja</option>
-            <option value="moon">Cahaya Bulan</option>
-            <option value="hug">Pelukan Malam</option>
-            <option value="star">Bintang Jatuh</option>
-            <option value="ocean">Ombak Tenang</option>
+            <option value="heart">My Heart (15 Menit)</option>
+            <option value="golden">Golden Brown (15 Menit)</option>
           </select>
-          <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.6" oninput="setMusicVolume(this.value)" title="Volume Musik" style="width:76px;accent-color:var(--pink)">
+          <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.8" oninput="setMusicVolume(this.value)" title="Volume Musik" style="width:76px;accent-color:var(--pink)">
           <button id="audioUnlockBtn" class="btn dark mini hidden" onclick="unlockAndPlayMusic()">🔊 Aktifkan Suara</button>
         </div>
       </div>
@@ -198,10 +193,10 @@ input[type=file]{display:none}
         <button class="menu-card" onclick="startRound('kenal')"><span class="ico">💬</span><b>Kenal Aku</b><span>100 pertanyaan acak</span></button>
         <button class="menu-card" onclick="startRound('pilih')"><span class="ico">💞</span><b>Pilih Satu</b><span>100 pilihan acak</span></button>
         <button class="menu-card" onclick="startRound('truth')"><span class="ico">💗</span><b>Truth</b><span>100 pertanyaan jujur</span></button>
-        <button class="menu-card" onclick="startRound('dare')"><span class="ico">🔥</span><b>Dare</b><span>100 tantangan (teks/VN)</span></button>
-        <button class="menu-card" onclick="startRound('misi')"><span class="ico">🌟</span><b>Misi</b><span>100 misi (teks/VN)</span></button>
+        <button class="menu-card" onclick="startRound('dare')"><span class="ico">🔥</span><b>Dare</b><span>100 tantangan seru</span></button>
+        <button class="menu-card" onclick="startRound('misi')"><span class="ico">🌟</span><b>Misi</b><span>100 misi romantis</span></button>
         <button class="menu-card" onclick="startRound('hati')"><span class="ico">💌</span><b>Isi Hati</b><span>100 obrolan mendalam</span></button>
-        <button class="menu-card" onclick="startRound('cerita')"><span class="ico">🎙️</span><b>Cerita Sini</b><span>Utama VN min. 15 dtk</span></button>
+        <button class="menu-card" onclick="startRound('cerita')"><span class="ico">🎙️</span><b>Cerita Sini</b><span>Khusus VN min. 15 dtk</span></button>
         <button class="menu-card" onclick="startRound('acak')"><span class="ico">🎁</span><b>Kejutan Acak</b><span>100 tantangan singkat</span></button>
       </div>
     </div>
@@ -237,7 +232,7 @@ input[type=file]{display:none}
         </div>
       </div>
 
-      <!-- Pratinjau VN -->
+      <!-- Pratinjau VN (Khusus Cerita Sini) -->
       <div id="vnPreviewBox" class="taskbox hidden">
         <div class="muted" style="margin-bottom:6px">🎙️ Rekaman suara siap dikirim (maks. 200 KB, terhapus otomatis saat keluar):</div>
         <div id="vnPreviewArea"></div>
@@ -249,13 +244,17 @@ input[type=file]{display:none}
       </div>
     </div>
 
-    <!-- RIWAYAT CHAT -->
+    <!-- RIWAYAT & CHAT (KETIK LANGSUNG + HAPUS CHAT DI KANAN BAWAH) -->
     <div class="feedbox">
       <div class="feedbox-head">
         <h3>💞 Riwayat Jawaban & Chat (12 terakhir)</h3>
-        <button class="btn dark mini" onclick="clearRoomData(true)">🧹 Hapus Chat</button>
       </div>
       <div id="feedList" class="feed-list"><div class="muted">Belum ada riwayat di ruangan ini.</div></div>
+      <div class="chat-composer">
+        <input id="chatInput" class="input" placeholder="Ketik pesan chat..." onkeydown="if(event.key==='Enter')sendQuickChat()">
+        <button class="btn pink mini" onclick="sendQuickChat()">Kirim</button>
+        <button class="btn dark mini" onclick="clearRoomData(true)" title="Hapus Chat">🧹 Hapus</button>
+      </div>
     </div>
   </section>
 </div>
@@ -283,29 +282,19 @@ let playersState = {}, feedMap = {};
 let papDataUrl = '', pendingVnDataUrl = '';
 const MAX_FEED = 12;
 const MAX_VN_BYTES = 200 * 1024;
+const MUSIC_DURATION_MS = 15 * 60 * 1000; // 15 menit auto-loop
 
-// === ENGINE 9 INSTRUMEN (WEB AUDIO API, 0 KB KUOTA) ===
-let audioCtx = null, musicTimer = null, rainNode = null, rainGainNode = null;
-let activeTrack = 'off', audioUnlocked = false, musicVolume = 0.6;
+// === ENGINE INSTRUMEN 15 MENIT (WEB AUDIO API, VOLUME JELAS, 0 KB KUOTA) ===
+let audioCtx = null, musicTimer = null, stopMusicTimeout = null;
+let activeTrack = 'off', audioUnlocked = false, musicVolume = 0.8;
 const trackNames = {
   off: 'Mati',
-  lofi: 'Malam Hangat',
-  box: 'Kotak Musik',
-  rain: 'Hujan Lembut',
-  heart: 'Melodi Rindu (ala My Heart)',
-  piano: 'Piano Senja',
-  moon: 'Cahaya Bulan',
-  hug: 'Pelukan Malam',
-  star: 'Bintang Jatuh',
-  ocean: 'Ombak Tenang'
+  heart: 'My Heart (15 Menit)',
+  golden: 'Golden Brown (15 Menit)'
 };
 
 function setMusicVolume(v) {
   musicVolume = Math.max(0, Math.min(1, parseFloat(v) || 0));
-  if (rainGainNode) {
-    const base = activeTrack === 'ocean' ? 0.16 : 0.14;
-    rainGainNode.gain.value = base * musicVolume;
-  }
 }
 
 function ensureAudioCtx() {
@@ -321,23 +310,19 @@ function ensureAudioCtx() {
 
 function stopMusicLocal() {
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-  if (rainNode) {
-    try { rainNode.stop(); rainNode.disconnect(); } catch (e) {}
-    rainNode = null;
-  }
-  rainGainNode = null;
+  if (stopMusicTimeout) { clearTimeout(stopMusicTimeout); stopMusicTimeout = null; }
 }
 
 function playTone(freq, dur, vol, type) {
   if (!audioCtx) return;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
-  osc.type = type || 'sine';
+  osc.type = type || 'triangle';
   osc.frequency.value = freq;
   const now = audioCtx.currentTime;
-  const targetVol = Math.max(0.0001, vol * musicVolume);
+  const targetVol = Math.max(0.0001, vol * musicVolume * 6); // 6x lebih jelas di speaker HP
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(targetVol, now + 0.08);
+  gain.gain.exponentialRampToValueAtTime(targetVol, now + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
@@ -351,112 +336,49 @@ function startMusicLocal(track) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
 
-  if (track === 'lofi') {
-    const chords = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]];
+  if (track === 'heart') {
+    // Alunan romantis pelan bernuansa My Heart (C - G - Am - F)
+    const melody = [
+      392.0, 440.0, 523.2, 493.9, 440.0, 392.0, 329.6, 0,
+      349.2, 392.0, 440.0, 392.0, 329.6, 293.7, 261.6, 0,
+      329.6, 392.0, 440.0, 523.2, 587.3, 523.2, 440.0, 0,
+      392.0, 329.6, 293.7, 329.6, 261.6, 0, 261.6, 0
+    ];
+    const bass = [130.8, 196.0, 220.0, 174.6];
     let i = 0;
-    const playChord = () => {
-      chords[i % chords.length].forEach(f => playTone(f, 2.8, 0.025, 'sine'));
-      i++;
-    };
-    playChord();
-    musicTimer = setInterval(playChord, 3000);
-  } else if (track === 'box') {
-    const notes = [523.2, 659.2, 784.0, 659.2, 587.3, 698.5, 880.0, 698.5];
-    let i = 0;
-    const playNote = () => {
-      playTone(notes[i % notes.length], 1.1, 0.03, 'triangle');
-      i++;
-    };
-    playNote();
-    musicTimer = setInterval(playNote, 850);
-  } else if (track === 'rain') {
-    const bufferSize = 2 * ctx.sampleRate;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const out = noiseBuffer.getChannelData(0);
-    let lastOut = 0.0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      out[i] = (lastOut + (0.02 * white)) / 1.02;
-      lastOut = out[i];
-      out[i] *= 0.25;
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer;
-    src.loop = true;
-    const gain = ctx.createGain();
-    gain.gain.value = 0.14 * musicVolume;
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
-    rainNode = src;
-    rainGainNode = gain;
-  } else if (track === 'heart') {
-    const melody = [392.0,440.0,523.2,493.9,440.0,392.0,329.6,0,349.2,392.0,440.0,392.0,329.6,293.7,261.6,0];
-    const bass = [130.8,196.0,220.0,174.6];
-    let i = 0;
-    const play = () => {
-      if (i % 4 === 0) playTone(bass[Math.floor(i / 4) % bass.length], 2.2, 0.02, 'sine');
+    const playStep = () => {
+      if (i % 8 === 0) playTone(bass[Math.floor(i / 8) % bass.length], 2.4, 0.025, 'sine');
       const n = melody[i % melody.length];
-      if (n > 0) playTone(n, 0.85, 0.032, 'triangle');
+      if (n > 0) playTone(n, 0.9, 0.032, 'triangle');
       i++;
     };
-    play();
-    musicTimer = setInterval(play, 550);
-  } else if (track === 'piano') {
-    const arp = [261.6,329.6,392.0,523.2, 220.0,261.6,329.6,440.0, 174.6,220.0,261.6,349.2, 196.0,246.9,293.7,392.0];
+    playStep();
+    musicTimer = setInterval(playStep, 480);
+  } else if (track === 'golden') {
+    // Alunan waltz 3/4 bernuansa Golden Brown (harpsichord/klavikord lembut)
+    const riff = [
+      220.0, 277.2, 329.6, 440.0, 329.6, 277.2,
+      246.9, 293.7, 370.0, 493.9, 370.0, 293.7,
+      207.7, 246.9, 329.6, 415.3, 329.6, 246.9,
+      220.0, 277.2, 329.6, 392.0, 329.6, 277.2
+    ];
+    const bass = [110.0, 123.5, 103.8, 110.0];
     let i = 0;
-    const play = () => { playTone(arp[i % arp.length], 1.6, 0.026, 'sine'); i++; };
-    play();
-    musicTimer = setInterval(play, 650);
-  } else if (track === 'moon') {
-    const notes = [329.6,392.0,493.9,440.0, 392.0,329.6,293.7,0, 261.6,329.6,392.0,349.2, 329.6,293.7,261.6,0];
-    let i = 0;
-    const play = () => {
-      const n = notes[i % notes.length];
-      if (n > 0) playTone(n, 1.9, 0.024, 'sine');
+    const playStep = () => {
+      if (i % 6 === 0) playTone(bass[Math.floor(i / 6) % bass.length], 1.6, 0.028, 'sine');
+      const n = riff[i % riff.length];
+      if (n > 0) playTone(n, 0.52, 0.03, 'triangle');
       i++;
     };
-    play();
-    musicTimer = setInterval(play, 900);
-  } else if (track === 'hug') {
-    const chords = [[196.0,246.9,293.7],[174.6,220.0,261.6],[130.8,196.0,261.6],[146.8,220.0,261.6]];
-    let i = 0;
-    const play = () => {
-      chords[i % chords.length].forEach(f => playTone(f, 4.2, 0.02, 'sine'));
-      i++;
-    };
-    play();
-    musicTimer = setInterval(play, 4000);
-  } else if (track === 'star') {
-    const scale = [523.2,587.3,659.2,784.0,880.0,1046.5];
-    const play = () => {
-      const f = scale[Math.floor(Math.random() * scale.length)];
-      playTone(f, 1.4, 0.018, 'triangle');
-    };
-    play();
-    musicTimer = setInterval(play, 1200);
-  } else if (track === 'ocean') {
-    const bufferSize = 3 * ctx.sampleRate;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const out = noiseBuffer.getChannelData(0);
-    let lastOut = 0.0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      out[i] = (lastOut + (0.015 * white)) / 1.015;
-      lastOut = out[i];
-      out[i] *= 0.28 * (0.55 + 0.45 * Math.sin(2 * Math.PI * i / bufferSize));
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer;
-    src.loop = true;
-    const gain = ctx.createGain();
-    gain.gain.value = 0.16 * musicVolume;
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
-    rainNode = src;
-    rainGainNode = gain;
+    playStep();
+    musicTimer = setInterval(playStep, 340);
   }
+
+  // Otomatis berhenti setelah 15 menit
+  stopMusicTimeout = setTimeout(() => {
+    stopMusicLocal();
+    document.getElementById('musicStatusText').textContent = 'Instrumen: Selesai (15 mnt)';
+  }, MUSIC_DURATION_MS);
 }
 
 function p1ChangeMusic() {
@@ -550,12 +472,12 @@ const sets = {
     ["hubungan jarak jauh ini","pertemuan pertama kita","cara kita menyelesaikan masalah","panggilan malam kita","rencana masa depan","rasa cemburu kecil","komunikasi harian","dukungan emosional","kenangan paling lucu","arti kesetiaan"]
   ),
   dare: gen(
-    ["Kirimkan {y} yang paling menggambarkan suasana hati Anda saat ini.","Buatlah {y} dalam waktu singkat khusus untuk membuat pasangan tersenyum.","Sampaikan {y} dengan nada bicara atau tulisan yang paling serius.","Lakukan {y} tanpa tertawa atau bercanda sedikit pun.","Berikan {y} terbaik Anda seolah kita baru saja menjalin hubungan.","Kirimkan {y} yang belum pernah Anda lakukan sebelumnya untuk pasangan.","Sampaikan {y} menggunakan gaya bahasa yang lebih hangat dan manis.","Sebutkan tiga alasan Anda menyayangi pasangan melalui {y}.","Bayangkan kita sedang berkencan, lalu kirimkan {y} sebagai pembuka.","Pikirkan pasangan Anda sejenak, lalu kirimkan {y} pertama yang terlintas."],
-    ["pesan suara 15 detik","pantun cinta singkat","panggilan sayang baru","potongan lirik lagu romantis","pesan satu kalimat manis","kalimat khas pasangan Anda","cerita lucu hari ini","ucapan selamat malam kreatif","janji kecil yang manis","kalimat penyemangat"]
+    ["Tuliskan {y} yang paling menggambarkan suasana hati Anda saat ini.","Buatlah {y} dalam waktu singkat khusus untuk membuat pasangan tersenyum.","Sampaikan {y} dengan gaya tulisan yang paling serius.","Tuliskan {y} terbaik Anda seolah kita baru saja menjalin hubungan.","Kirimkan {y} yang belum pernah Anda tuliskan sebelumnya untuk pasangan.","Sampaikan {y} menggunakan gaya bahasa yang lebih hangat dan manis.","Sebutkan tiga alasan Anda menyayangi pasangan melalui {y}.","Bayangkan kita sedang berkencan, lalu tuliskan {y} sebagai pembuka.","Pikirkan pasangan Anda sejenak, lalu ketikkan {y} pertama yang terlintas.","Akhiri giliran ini dengan {y} yang paling tulus dari hati Anda."],
+    ["pantun cinta singkat","panggilan sayang baru","potongan lirik lagu romantis","pesan satu kalimat manis","kalimat khas pasangan Anda","cerita lucu hari ini","ucapan selamat malam kreatif","janji kecil yang manis","kalimat penyemangat","harapan minggu ini"]
   ),
   misi: gen(
-    ["Misi malam ini: sampaikan {y} sebelum permainan berakhir.","Misi spesial: kirimkan {y} yang paling jujur dari hati Anda.","Misi singkat: buat pasangan Anda tertawa melalui {y}.","Misi hangat: bagikan {y} untuk menyemangati hari esok.","Misi kenangan: tuliskan atau rekam {y} favorit kalian berdua.","Misi kreatif: susun {y} versi paling romantis menurut Anda.","Misi santai: ceritakan {y} yang terjadi hari ini.","Misi LDR: jadwalkan {y} untuk akhir pekan ini.","Misi rahasia: siapkan {y} untuk pertemuan kita berikutnya.","Misi penutup: akhiri malam ini dengan {y} yang menenangkan."],
-    ["satu kalimat penyemangat","tiga hal yang Anda syukuri dari pasangan","cerita benda yang mengingatkan pada pasangan","judul lagu yang menggambarkan hubungan kita","kejadian paling lucu hari ini","ucapan selamat malam yang hangat","daftar tiga tempat impian bersama","rencana kencan sederhana","pesan suara penuh rindu","cerita tentang minuman atau camilan favorit"]
+    ["Misi malam ini: tuliskan {y} sebelum permainan berakhir.","Misi spesial: kirimkan {y} yang paling jujur dari hati Anda.","Misi singkat: buat pasangan Anda tertawa melalui {y}.","Misi hangat: bagikan {y} untuk menyemangati hari esok.","Misi kenangan: tuliskan {y} favorit kalian berdua.","Misi kreatif: susun {y} versi paling romantis menurut Anda.","Misi santai: ceritakan {y} yang terjadi hari ini.","Misi LDR: jadwalkan {y} untuk akhir pekan ini.","Misi rahasia: siapkan {y} untuk pertemuan kita berikutnya.","Misi penutup: akhiri malam ini dengan {y} yang menenangkan."],
+    ["satu kalimat penyemangat","tiga hal yang Anda syukuri dari pasangan","cerita benda yang mengingatkan pada pasangan","judul lagu yang menggambarkan hubungan kita","kejadian paling lucu hari ini","ucapan selamat malam yang hangat","daftar tiga tempat impian bersama","rencana kencan sederhana","catatan kecil penuh rindu","cerita tentang minuman atau camilan favorit"]
   ),
   hati: gen(
     ["Dari lubuk hati terdalam, apa arti {y} bagi Anda saat ini?","Apa harapan terbesar Anda untuk hubungan kita terkait {y}?","Bagaimana perasaan Anda ketika kita berhasil melewati {y}?","Apa janji kecil yang ingin Anda pegang erat mengenai {y}?","Kalimat apa yang paling ingin Anda dengar dari pasangan saat {y}?","Hal apa dari diri Anda yang paling Anda jaga demi {y}?","Kapan Anda merasa paling aman bersama pasangan meskipun ada {y}?","Apa pelajaran paling berharga yang Anda peroleh dari {y}?","Seandainya kita dapat berpelukan sekarang, apa yang ingin Anda bisikkan soal {y}?","Apa yang tidak ingin pernah berubah dari kita meskipun menghadapi {y}?"],
@@ -595,7 +517,6 @@ function enterRoom(skipPapCheck) {
   document.getElementById('papView').classList.toggle('hidden', papAlreadyDone);
   document.getElementById('menuView').classList.toggle('hidden', !papAlreadyDone);
   document.getElementById('focusView').classList.add('hidden');
-
   document.getElementById('musicSelect').classList.toggle('hidden', myRole !== 'p1');
 
   if (!rtdb) {
@@ -717,13 +638,10 @@ function renderRoundState(round) {
         ansArea.innerHTML = `<div class="choices">${round.options.map(opt =>
           `<button onclick="submitAnswer(${JSON.stringify(opt).replace(/"/g,'&quot;')})">${esc(opt)}</button>`
         ).join('')}</div>`;
-      } else if (round.mode === 'cerita' || round.mode === 'dare' || round.mode === 'misi') {
-        const info = round.mode === 'cerita'
-          ? '🎙️ Utamakan pesan suara (VN) minimal <b>15 detik</b> (maks. 200 KB). Apabila sedang tidak memungkinkan, silakan ketik jawaban Anda.'
-          : '🎙️ Anda dapat menjawab menggunakan <b>VN</b> (maks. 200 KB) atau langsung mengetik di bawah.';
+      } else if (round.mode === 'cerita') {
         ansArea.innerHTML = `
           <div class="taskbox">
-            <div class="muted" style="font-size:.8rem;margin-bottom:8px">${info}</div>
+            <div class="muted" style="font-size:.8rem;margin-bottom:8px">🎙️ Utamakan pesan suara (VN) minimal <b>15 detik</b> (maks. 200 KB). Apabila sedang tidak memungkinkan, silakan ketik jawaban Anda.</div>
             <div class="taskcontrols" style="margin-bottom:10px">
               <button class="btn pink" onclick="document.getElementById('audioInput').click()">🎙️ Pilih / Rekam VN</button>
             </div>
@@ -784,6 +702,23 @@ function submitTextAnswer() {
   submitAnswer(text);
 }
 
+function sendQuickChat() {
+  const el = document.getElementById('chatInput');
+  const text = (el ? el.value : '').trim();
+  if (!text || !roomRef) return;
+  const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  pushFeedAndTrim({
+    role: myRole,
+    name: myName,
+    category: '💬 CHAT',
+    question: '',
+    answer: text,
+    time,
+    ts: Date.now()
+  });
+  el.value = '';
+}
+
 function pushFeedAndTrim(payload) {
   if (!roomRef) return Promise.resolve();
   return roomRef.child('feed').push(payload).then(() => {
@@ -821,7 +756,7 @@ function renderFeed() {
   box.innerHTML = arr.map(it => `
     <div class="feed-item ${it.role !== myRole ? 'partner' : ''}">
       <div class="feed-meta"><span>${it.role !== myRole ? '💞' : '✨'} ${esc(it.name)} · ${esc(it.category)}</span><span>${it.time || ''}</span></div>
-      <div style="font-size:.76rem;color:var(--muted);font-style:italic">${esc(it.question)}</div>
+      ${it.question ? `<div style="font-size:.76rem;color:var(--muted);font-style:italic">${esc(it.question)}</div>` : ''}
       <div style="margin-top:3px">${esc(it.answer)}</div>
       ${it.image ? `<img src="${it.image}" alt="PAP">` : ''}
       ${it.audio ? `<audio src="${it.audio}" controls></audio>` : ''}
@@ -928,7 +863,7 @@ function sendPapAndNext() {
   document.getElementById('menuView').classList.remove('hidden');
 }
 
-// === VN UNTUK CERITA SINI, DARE, & MISI (MAKS 200 KB) ===
+// === VN KHUSUS CERITA SINI (MAKS 200 KB) ===
 document.getElementById('audioInput').addEventListener('change', function () {
   const file = this.files && this.files[0];
   if (!file) return;
@@ -951,13 +886,12 @@ function sendPendingVn() {
   if (!roomRef || !pendingVnDataUrl) return;
   const st = document.getElementById('vnStatus');
   const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const cat = labels[currentRound.mode] || '🎙️ VN';
   st.textContent = 'Mengirim rekaman suara...';
   pushFeedAndTrim({
     role: myRole,
     name: myName,
-    category: cat,
-    question: currentRound.question || 'Tantangan rekaman suara',
+    category: '🎙️ CERITA SINI',
+    question: currentRound.question || 'Cerita lewat VN',
     answer: '🎙️ Mengirim rekaman suara (dengarkan di bawah)',
     audio: pendingVnDataUrl,
     time,
