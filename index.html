@@ -150,7 +150,7 @@ input[type=file]{display:none}
         </div>
       </div>
 
-      <!-- PEMUTAR INSTRUMEN 15 MENIT (KONTROL KHUSUS PEMAIN 1, SUARA UNTUK BERDUA) -->
+      <!-- PEMUTAR MP3 ASLI (KONTROL KHUSUS PEMAIN 1, SUARA UNTUK BERDUA) -->
       <div class="musicbar">
         <div class="music-info">
           <span>🎵</span>
@@ -159,8 +159,12 @@ input[type=file]{display:none}
         <div class="music-ctrl">
           <select id="musicSelect" class="music-select hidden" onchange="p1ChangeMusic()">
             <option value="off">Mati</option>
-            <option value="heart">My Heart (15 Menit)</option>
-            <option value="golden">Golden Brown (15 Menit)</option>
+            <option value="river">River Flows in You</option>
+            <option value="heart">心拍 (Heartbeat)</option>
+            <option value="golden">Love Story x Golden Brown</option>
+            <option value="tanjiro">Kamado Tanjiro no Uta</option>
+            <option value="amanojaku">Amanojaku</option>
+            <option value="akatsuki">Akatsuki</option>
           </select>
           <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.8" oninput="setMusicVolume(this.value)" title="Volume Musik" style="width:76px;accent-color:var(--pink)">
           <button id="audioUnlockBtn" class="btn dark mini hidden" onclick="unlockAndPlayMusic()">🔊 Aktifkan Suara</button>
@@ -244,8 +248,8 @@ input[type=file]{display:none}
       </div>
     </div>
 
-    <!-- RIWAYAT & CHAT (KETIK LANGSUNG + HAPUS CHAT DI KANAN BAWAH) -->
-    <div class="feedbox">
+    <!-- RIWAYAT & CHAT (DISEMBUNYIKAN SAAT PAP, BARU MUNCUL SETELAH UPLOAD PAP) -->
+    <div id="feedBox" class="feedbox hidden">
       <div class="feedbox-head">
         <h3>💞 Riwayat Jawaban & Chat (12 terakhir)</h3>
       </div>
@@ -259,6 +263,7 @@ input[type=file]{display:none}
   </section>
 </div>
 
+<audio id="bgMusic" preload="none" loop></audio>
 <input id="papInput" type="file" accept="image/*" capture="user">
 <input id="audioInput" type="file" accept="audio/*">
 
@@ -282,117 +287,69 @@ let playersState = {}, feedMap = {};
 let papDataUrl = '', pendingVnDataUrl = '';
 const MAX_FEED = 12;
 const MAX_VN_BYTES = 200 * 1024;
-const MUSIC_DURATION_MS = 15 * 60 * 1000; // 15 menit auto-loop
 
-// === ENGINE INSTRUMEN 15 MENIT (WEB AUDIO API, VOLUME JELAS, 0 KB KUOTA) ===
-let audioCtx = null, musicTimer = null, stopMusicTimeout = null;
+// === PEMUTAR MP3 ASLI (STREAMING DARI GITHUB PAGES, 0 KB KUOTA FIREBASE) ===
+const bgMusic = document.getElementById('bgMusic');
 let activeTrack = 'off', audioUnlocked = false, musicVolume = 0.8;
+const trackFiles = {
+  river: 'RiverFlowsinYou.mp3',
+  heart: '心拍.mp3',
+  golden: 'LoveStoryxGoldenBrown.mp3',
+  tanjiro: 'KamadoTanjironoUta.mp3',
+  amanojaku: 'Amanojaku.mp3',
+  akatsuki: 'Akatsuki.mp3'
+};
 const trackNames = {
   off: 'Mati',
-  heart: 'My Heart (15 Menit)',
-  golden: 'Golden Brown (15 Menit)'
+  river: 'River Flows in You',
+  heart: '心拍 (Heartbeat)',
+  golden: 'Love Story x Golden Brown',
+  tanjiro: 'Kamado Tanjiro no Uta',
+  amanojaku: 'Amanojaku',
+  akatsuki: 'Akatsuki'
 };
+bgMusic.volume = musicVolume;
 
 function setMusicVolume(v) {
   musicVolume = Math.max(0, Math.min(1, parseFloat(v) || 0));
-}
-
-function ensureAudioCtx() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
+  bgMusic.volume = musicVolume;
 }
 
 function stopMusicLocal() {
-  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-  if (stopMusicTimeout) { clearTimeout(stopMusicTimeout); stopMusicTimeout = null; }
-}
-
-function playTone(freq, dur, vol, type) {
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type || 'triangle';
-  osc.frequency.value = freq;
-  const now = audioCtx.currentTime;
-  const targetVol = Math.max(0.0001, vol * musicVolume * 6); // 6x lebih jelas di speaker HP
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(targetVol, now + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + dur + 0.05);
+  bgMusic.pause();
+  bgMusic.currentTime = 0;
 }
 
 function startMusicLocal(track) {
-  stopMusicLocal();
-  if (!track || track === 'off' || !audioUnlocked) return;
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-
-  if (track === 'heart') {
-    // Alunan romantis pelan bernuansa My Heart (C - G - Am - F)
-    const melody = [
-      392.0, 440.0, 523.2, 493.9, 440.0, 392.0, 329.6, 0,
-      349.2, 392.0, 440.0, 392.0, 329.6, 293.7, 261.6, 0,
-      329.6, 392.0, 440.0, 523.2, 587.3, 523.2, 440.0, 0,
-      392.0, 329.6, 293.7, 329.6, 261.6, 0, 261.6, 0
-    ];
-    const bass = [130.8, 196.0, 220.0, 174.6];
-    let i = 0;
-    const playStep = () => {
-      if (i % 8 === 0) playTone(bass[Math.floor(i / 8) % bass.length], 2.4, 0.025, 'sine');
-      const n = melody[i % melody.length];
-      if (n > 0) playTone(n, 0.9, 0.032, 'triangle');
-      i++;
-    };
-    playStep();
-    musicTimer = setInterval(playStep, 480);
-  } else if (track === 'golden') {
-    // Alunan waltz 3/4 bernuansa Golden Brown (harpsichord/klavikord lembut)
-    const riff = [
-      220.0, 277.2, 329.6, 440.0, 329.6, 277.2,
-      246.9, 293.7, 370.0, 493.9, 370.0, 293.7,
-      207.7, 246.9, 329.6, 415.3, 329.6, 246.9,
-      220.0, 277.2, 329.6, 392.0, 329.6, 277.2
-    ];
-    const bass = [110.0, 123.5, 103.8, 110.0];
-    let i = 0;
-    const playStep = () => {
-      if (i % 6 === 0) playTone(bass[Math.floor(i / 6) % bass.length], 1.6, 0.028, 'sine');
-      const n = riff[i % riff.length];
-      if (n > 0) playTone(n, 0.52, 0.03, 'triangle');
-      i++;
-    };
-    playStep();
-    musicTimer = setInterval(playStep, 340);
-  }
-
-  // Otomatis berhenti setelah 15 menit
-  stopMusicTimeout = setTimeout(() => {
+  if (!track || track === 'off' || !trackFiles[track]) {
     stopMusicLocal();
-    document.getElementById('musicStatusText').textContent = 'Instrumen: Selesai (15 mnt)';
-  }, MUSIC_DURATION_MS);
+    return;
+  }
+  const srcUrl = encodeURIComponent(trackFiles[track]);
+  if (!bgMusic.getAttribute('data-track') || bgMusic.getAttribute('data-track') !== track) {
+    bgMusic.src = srcUrl;
+    bgMusic.setAttribute('data-track', track);
+  }
+  bgMusic.volume = musicVolume;
+  bgMusic.play().then(() => {
+    audioUnlocked = true;
+    document.getElementById('audioUnlockBtn').classList.add('hidden');
+  }).catch(() => {
+    document.getElementById('audioUnlockBtn').classList.remove('hidden');
+  });
 }
 
 function p1ChangeMusic() {
   if (myRole !== 'p1' || !roomRef) return;
   const val = document.getElementById('musicSelect').value;
   audioUnlocked = true;
-  ensureAudioCtx();
+  if (val !== 'off') startMusicLocal(val);
+  else stopMusicLocal();
   roomRef.child('music').set({ track: val, updatedAt: Date.now() });
 }
 
 function unlockAndPlayMusic() {
   audioUnlocked = true;
-  ensureAudioCtx();
-  document.getElementById('audioUnlockBtn').classList.add('hidden');
   startMusicLocal(activeTrack);
 }
 
@@ -517,6 +474,7 @@ function enterRoom(skipPapCheck) {
   document.getElementById('papView').classList.toggle('hidden', papAlreadyDone);
   document.getElementById('menuView').classList.toggle('hidden', !papAlreadyDone);
   document.getElementById('focusView').classList.add('hidden');
+  document.getElementById('feedBox').classList.toggle('hidden', !papAlreadyDone);
   document.getElementById('musicSelect').classList.toggle('hidden', myRole !== 'p1');
 
   if (!rtdb) {
@@ -547,7 +505,6 @@ function enterRoom(skipPapCheck) {
       document.getElementById('audioUnlockBtn').classList.add('hidden');
     } else if (audioUnlocked) {
       startMusicLocal(activeTrack);
-      document.getElementById('audioUnlockBtn').classList.add('hidden');
     } else {
       document.getElementById('audioUnlockBtn').classList.remove('hidden');
     }
@@ -605,8 +562,11 @@ function renderRoundState(round) {
     document.getElementById('papView').classList.remove('hidden');
     document.getElementById('menuView').classList.add('hidden');
     document.getElementById('focusView').classList.add('hidden');
+    document.getElementById('feedBox').classList.add('hidden');
     return;
   }
+
+  document.getElementById('feedBox').classList.remove('hidden');
 
   const menu = document.getElementById('menuView');
   const focus = document.getElementById('focusView');
@@ -861,6 +821,7 @@ function sendPapAndNext() {
   document.getElementById('papInput').value = '';
   document.getElementById('papView').classList.add('hidden');
   document.getElementById('menuView').classList.remove('hidden');
+  document.getElementById('feedBox').classList.remove('hidden');
 }
 
 // === VN KHUSUS CERITA SINI (MAKS 200 KB) ===
