@@ -574,6 +574,7 @@ function renderRoundState(round) {
     menu.classList.remove('hidden');
     focus.classList.add('hidden');
     currentRound = { mode: null, answers: {} };
+    renderFeed();
     return;
   }
 
@@ -649,6 +650,8 @@ function renderRoundState(round) {
   } else {
     cmpBox.classList.add('hidden');
   }
+
+  renderFeed();
 }
 
 function submitTextAnswer() {
@@ -701,6 +704,7 @@ function submitAnswer(text) {
     category: labels[currentRound.mode] || currentRound.mode,
     question: currentRound.question,
     answer: text,
+    roundId: currentRound.id,
     time,
     ts: Date.now()
   });
@@ -713,14 +717,23 @@ function renderFeed() {
     box.innerHTML = '<div class="muted">Belum ada riwayat di ruangan ini.</div>';
     return;
   }
-  box.innerHTML = arr.map(it => `
+  const ans = currentRound.answers || {};
+  const bothAnswered = !!(ans.p1 && ans.p2);
+
+  box.innerHTML = arr.map(it => {
+    const isHidden = it.roundId && it.roundId === currentRound.id && !bothAnswered && it.role !== myRole;
+    return `
     <div class="feed-item ${it.role !== myRole ? 'partner' : ''}">
       <div class="feed-meta"><span>${it.role !== myRole ? '💞' : '✨'} ${esc(it.name)} · ${esc(it.category)}</span><span>${it.time || ''}</span></div>
       ${it.question ? `<div style="font-size:.76rem;color:var(--muted);font-style:italic">${esc(it.question)}</div>` : ''}
-      <div style="margin-top:3px">${esc(it.answer)}</div>
-      ${it.image ? `<img src="${it.image}" alt="PAP">` : ''}
-      ${it.audio ? `<audio src="${it.audio}" controls></audio>` : ''}
-    </div>`).join('');
+      ${isHidden
+        ? `<div style="margin-top:3px;color:var(--muted);font-style:italic">🔒 Jawaban tersembunyi sampai keduanya menjawab.</div>`
+        : `<div style="margin-top:3px">${esc(it.answer)}</div>
+           ${it.image ? `<img src="${it.image}" alt="PAP">` : ''}
+           ${it.audio ? `<audio src="${it.audio}" controls></audio>` : ''}`
+      }
+    </div>`;
+  }).join('');
 }
 
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
@@ -855,6 +868,7 @@ function sendPendingVn() {
     question: currentRound.question || 'Cerita lewat VN',
     answer: '🎙️ Mengirim rekaman suara (dengarkan di bawah)',
     audio: pendingVnDataUrl,
+    roundId: currentRound.id || null,
     time,
     ts: Date.now()
   }).then(() => {
