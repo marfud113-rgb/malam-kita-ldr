@@ -47,7 +47,7 @@ body{margin:0;background:radial-gradient(circle at 15% 0%,#442246 0,transparent 
 .musicbar{margin-top:10px;background:#171122;border:1px solid #4d3b5c;border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .music-info{font-size:.78rem;color:var(--gold);display:flex;align-items:center;gap:6px}
 .music-ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.music-select{background:#120d1a;color:var(--cream);border:1px solid #664e70;border-radius:9px;padding:6px 8px;font-size:.76rem;font-family:inherit}
+.music-select{background:#120d1a;color:var(--cream);border:1px solid #664e70;border-radius:9px;padding:6px 8px;font-size:.76rem;font-family:inherit;max-width:210px}
 
 .menu-title{font-size:.82rem;color:var(--muted);margin:14px 2px 10px;text-align:center}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -150,21 +150,37 @@ input[type=file]{display:none}
         </div>
       </div>
 
-      <!-- PEMUTAR MP3 ASLI (KONTROL KHUSUS PEMAIN 1, SUARA UNTUK BERDUA) -->
+      <!-- PEMUTAR MP3 ASLI 3 KATEGORI (KONTROL KHUSUS PEMAIN 1, SUARA UNTUK BERDUA) -->
       <div class="musicbar">
         <div class="music-info">
           <span>🎵</span>
-          <span id="musicStatusText">Instrumen: Mati</span>
+          <span id="musicStatusText">Musik: Mati</span>
         </div>
         <div class="music-ctrl">
           <select id="musicSelect" class="music-select hidden" onchange="p1ChangeMusic()">
             <option value="off">Mati</option>
-            <option value="river">River Flows in You</option>
-            <option value="heart">心拍 (Heartbeat)</option>
-            <option value="golden">Love Story x Golden Brown</option>
-            <option value="tanjiro">Kamado Tanjiro no Uta</option>
-            <option value="amanojaku">Amanojaku</option>
-            <option value="akatsuki">Akatsuki</option>
+            <optgroup label="1. Instrumen">
+              <option value="golden">Love Story x Golden Brown</option>
+              <option value="river">River Flows in You</option>
+            </optgroup>
+            <optgroup label="2. Lagu (Pop Indo)">
+              <option value="myheart">My Heart</option>
+              <option value="laksanasurgaku">Laksana Surgaku</option>
+              <option value="kutalewatiberdua">Kuta Lewati Berdua</option>
+              <option value="kotainitaksamatanpamu">Kota Ini Tak Sama Tanpamu</option>
+              <option value="jadikekasihkusaja">Jadi Kekasihku Saja</option>
+              <option value="cintauntukstarla">Cinta Untuk Starla</option>
+              <option value="cintaluarbiasa">Cinta Luar Biasa</option>
+              <option value="akujatuhcinta">Aku Jatuh Cinta</option>
+              <option value="hinggatuabersama">Hingga Tua Bersama</option>
+            </optgroup>
+            <optgroup label="3. DJ">
+              <option value="dj_bintang5">DJ Bintang 5 x Kau Curi Pandangan</option>
+              <option value="dj_tormonitor">DJ Tor Monitor Ketua x Tabola Bale</option>
+              <option value="dj_mashup">DJ Mashup TikTok 2026</option>
+              <option value="dj_mengapa">DJ Mengapa Mudahnya Hatimu Mendua</option>
+              <option value="dj_arab">DJ Arab Ublag Sakit Lagi</option>
+            </optgroup>
           </select>
           <input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.8" oninput="setMusicVolume(this.value)" title="Volume Musik" style="width:76px;accent-color:var(--pink)">
           <button id="audioUnlockBtn" class="btn dark mini hidden" onclick="unlockAndPlayMusic()">🔊 Aktifkan Suara</button>
@@ -288,25 +304,48 @@ let papDataUrl = '', pendingVnDataUrl = '';
 const MAX_FEED = 12;
 const MAX_VN_BYTES = 200 * 1024;
 
-// === PEMUTAR MP3 ASLI (STREAMING DARI GITHUB PAGES, 0 KB KUOTA FIREBASE) ===
+// === PEMUTAR MP3 ASLI 3 KATEGORI (STREAMING DARI GITHUB PAGES, 0 KB KUOTA FIREBASE) ===
 const bgMusic = document.getElementById('bgMusic');
 let activeTrack = 'off', audioUnlocked = false, musicVolume = 0.8;
 const trackFiles = {
-  river: 'RiverFlowsinYou.mp3',
-  heart: '心拍.mp3',
+  // 1. Instrumen
   golden: 'LoveStoryxGoldenBrown.mp3',
-  tanjiro: 'KamadoTanjironoUta.mp3',
-  amanojaku: 'Amanojaku.mp3',
-  akatsuki: 'Akatsuki.mp3'
+  river: 'RiverFlowsinYou.mp3',
+  // 2. Lagu (Pop Indo)
+  myheart: 'myheart.mp3',
+  laksanasurgaku: 'laksanasurgaku.mp3',
+  kutalewatiberdua: 'kutalewatiberdua.mp3',
+  kotainitaksamatanpamu: 'kotainitaksamatanpamu.mp3',
+  jadikekasihkusaja: 'jadikekasihkusaja.mp3',
+  cintauntukstarla: 'cintauntukstarla.mp3',
+  cintaluarbiasa: 'cintaluarbiasa.mp3',
+  akujatuhcinta: 'akujatuhcinta.mp3',
+  hinggatuabersama: 'hinggatuabersama.mp3',
+  // 3. DJ
+  dj_bintang5: 'DJbINTANG5TENXELARTREMIXKAUCURICURIPANDANGANFULLSONGVIRALTIKTOK2025.mp3',
+  dj_tormonitor: 'DJTORMONITORKETUAXTABOLABALEXNGAPAINREPOT.mp3',
+  dj_mashup: 'DJMashupTiktok2026.mp3',
+  dj_mengapa: 'DJENGAPAMUDAHNYAHATIMUMENDUAMASIHMENCINTAINYAREMIXVIRAL.mp3',
+  dj_arab: 'DJARABUBLAGSAKITLAGIDICARIONTYONTYDICARIONTYONTY.mp3'
 };
 const trackNames = {
   off: 'Mati',
-  river: 'River Flows in You',
-  heart: '心拍 (Heartbeat)',
   golden: 'Love Story x Golden Brown',
-  tanjiro: 'Kamado Tanjiro no Uta',
-  amanojaku: 'Amanojaku',
-  akatsuki: 'Akatsuki'
+  river: 'River Flows in You',
+  myheart: 'My Heart',
+  laksanasurgaku: 'Laksana Surgaku',
+  kutalewatiberdua: 'Kuta Lewati Berdua',
+  kotainitaksamatanpamu: 'Kota Ini Tak Sama Tanpamu',
+  jadikekasihkusaja: 'Jadi Kekasihku Saja',
+  cintauntukstarla: 'Cinta Untuk Starla',
+  cintaluarbiasa: 'Cinta Luar Biasa',
+  akujatuhcinta: 'Aku Jatuh Cinta',
+  hinggatuabersama: 'Hingga Tua Bersama',
+  dj_bintang5: 'DJ Bintang 5 x Kau Curi Pandangan',
+  dj_tormonitor: 'DJ Tor Monitor Ketua x Tabola Bale',
+  dj_mashup: 'DJ Mashup TikTok 2026',
+  dj_mengapa: 'DJ Mengapa Mudahnya Hatimu Mendua',
+  dj_arab: 'DJ Arab Ublag Sakit Lagi'
 };
 bgMusic.volume = musicVolume;
 
@@ -496,7 +535,7 @@ function enterRoom(skipPapCheck) {
   roomRef.child('music').on('value', snap => {
     const m = snap.val() || { track: 'off' };
     activeTrack = m.track || 'off';
-    document.getElementById('musicStatusText').textContent = `Instrumen: ${trackNames[activeTrack] || 'Mati'}`;
+    document.getElementById('musicStatusText').textContent = `Musik: ${trackNames[activeTrack] || 'Mati'}`;
     if (myRole === 'p1') {
       document.getElementById('musicSelect').value = activeTrack;
     }
